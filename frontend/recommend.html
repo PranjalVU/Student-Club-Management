@@ -1,184 +1,267 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <title>Club Recommendation | RVCE</title>
-    <link rel="stylesheet" href="style.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        if (!localStorage.getItem("role")) {
-            alert("Unauthorized access. Please login first.");
-            window.location.href = "login.html";
-        }
-    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Club Recommendation Engine | RVCE</title>
+    <link rel="stylesheet" href="style.css">
     <style>
-        .recommend-header { 
-            background: linear-gradient(135deg, #0f172a 0%, #0ea5e9 60%, #22c55e 120%); 
-            color: white; padding: 70px 20px; text-align: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        .recommend-container {
+            max-width: 1000px;
+            margin: 40px auto 80px;
+            padding: 0 24px;
         }
-        .recommend-header a { color: rgba(255,255,255,0.9); text-decoration: none; font-size: 14px; font-weight: 600; }
-        .interest-section { max-width: 1000px; margin: 40px auto; padding: 0 20px; display: block; overflow: hidden; }
-        h3 { margin-top: 35px; border-left: 5px solid var(--brand); padding-left: 15px; color: var(--ink); font-weight: 700; }
-        .interest-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 15px; }
-        .interest-btn { 
-            border: 1.5px solid rgba(15, 23, 42, 0.12); background: white; padding: 12px 18px; 
-            border-radius: 12px; cursor: pointer; transition: var(--transition); 
-            font-weight: 600; color: #64748b;
+        .interest-group {
+            background: white;
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
         }
-        .interest-btn.active { 
-            background: var(--brand); color: white; border-color: var(--brand);
-            box-shadow: 0 8px 16px rgba(14, 165, 233, 0.3); transform: translateY(-2px);
+        .interest-group h3 {
+            font-size: 16px;
+            color: var(--ink);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-        .recommend-btn { 
-            display: block; margin: 60px auto 40px; background: var(--brand); 
-            color: white; border: none; padding: 18px 60px; border-radius: 15px; 
-            font-size: 17px; font-weight: 800; cursor: pointer; 
-            box-shadow: 0 10px 24px rgba(14, 165, 233, 0.35); transition: var(--transition);
-            position: relative; z-index: 5;
+        .match-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 800;
+            background: var(--success-light);
+            color: var(--success-dark);
         }
-        .results { max-width: 1000px; margin: 20px auto 80px; padding: 0 20px; clear: both; }
-        .result-card { 
-            background: var(--card); border-radius: 20px; padding: 35px; margin-bottom: 25px; 
-            border: 1px solid rgba(15, 23, 42, 0.06); box-shadow: var(--shadow-1); cursor: pointer; transition: var(--transition);
+        .recommend-result-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
         }
-        .tag { background: var(--bg-2); color: var(--ink); padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
-        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.45); backdrop-filter: blur(8px); }
-        .modal-content { background-color: var(--card); margin: 5vh auto; padding: 50px; border-radius: 24px; width: 90%; max-width: 800px; max-height: 85vh; overflow-y: auto; position: relative; box-shadow: 0 30px 70px rgba(15, 23, 42, 0.35); border: 1px solid rgba(15, 23, 42, 0.08); }
-        .close-button { position: absolute; right: 30px; top: 20px; font-size: 32px; color: #94a3b8; cursor: pointer; }
+        .recommend-result-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--brand);
+        }
+        @media (max-width: 650px) {
+            .recommend-result-card { flex-direction: column; }
+        }
     </style>
 </head>
 <body>
+    <div id="mainNavbar"></div>
 
-<div class="recommend-header">
-    <a href="index.html">← Back to Dashboard</a>
-    <h1>🎯 Club Recommendation</h1>
-    <p>Select your interests to find your perfect team at RVCE</p>
-</div>
+    <div class="recommend-container">
+        <div style="text-align: center; margin-bottom: 35px;">
+            <span class="club-badge badge-tech" style="font-size: 12px; padding: 6px 14px;">🎯 DBMS Recommendation Algorithm</span>
+            <h1 style="font-size: 36px; margin: 12px 0 8px;">Find Your Perfect College Club</h1>
+            <p style="color: var(--ink-muted); max-width: 600px; margin: 0 auto;">Select your passions and skills below. Our database engine will compute your optimal club matches with weighted scoring.</p>
+        </div>
 
-<div class="interest-section">
-    <h3>💻 Software & Tech</h3>
-    <div class="interest-grid">
-        <button class="interest-btn" data-interest="Coding">💻 Coding</button>
-        <button class="interest-btn" data-interest="Web Development">🌐 Web Development</button>
-        <button class="interest-btn" data-interest="Robotics">&#129302; Robotics</button>
-        <button class="interest-btn" data-interest="AI">🧠 AI</button>
-        <button class="interest-btn" data-interest="Machine Learning">📊 Machine Learning</button>
-        <button class="interest-btn" data-interest="Cloud Computing">☁️ Cloud Computing</button>
-        <button class="interest-btn" data-interest="Quantum Computing">⚛️ Quantum Computing</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <div style="font-size: 14px; font-weight: 700; color: var(--ink);">
+                Selected Interests: <span id="selectedCount" style="color: var(--brand);">0</span>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-secondary btn-sm" onclick="clearAllInterests()">Clear All</button>
+            </div>
+        </div>
+
+        <!-- 1. SOFTWARE & TECH -->
+        <div class="interest-group">
+            <h3>💻 Software, Coding & AI</h3>
+            <div class="interest-cluster" id="groupTech">
+                <div class="interest-pill" data-interest="Coding">💻 Coding & Algorithms</div>
+                <div class="interest-pill" data-interest="Web Development">🌐 Web Development</div>
+                <div class="interest-pill" data-interest="Robotics">🤖 Robotics & Hardware</div>
+                <div class="interest-pill" data-interest="AI">🧠 Artificial Intelligence</div>
+                <div class="interest-pill" data-interest="Machine Learning">📊 Machine Learning</div>
+                <div class="interest-pill" data-interest="Cloud Computing">☁️ Cloud Computing</div>
+                <div class="interest-pill" data-interest="Quantum Computing">⚛️ Quantum Computing</div>
+            </div>
+        </div>
+
+        <!-- 2. AEROSPACE & MOTORSPORTS -->
+        <div class="interest-group">
+            <h3>🚀 Aerospace, Motorsports & Core Engineering</h3>
+            <div class="interest-cluster" id="groupAero">
+                <div class="interest-pill" data-interest="Aerospace">✈️ Aerospace & UAVs</div>
+                <div class="interest-pill" data-interest="Rocketry">🚀 Rocketry & Satellites</div>
+                <div class="interest-pill" data-interest="Astronomy">🔭 Astronomy & Skygazing</div>
+                <div class="interest-pill" data-interest="HAM Radio">📡 Amateur Radio (HAM)</div>
+            </div>
+        </div>
+
+        <!-- 3. ARTS & CULTURE -->
+        <div class="interest-group">
+            <h3>🎭 Performing Arts & Visual Media</h3>
+            <div class="interest-cluster" id="groupArts">
+                <div class="interest-pill" data-interest="Music">🎵 Music & Vocals</div>
+                <div class="interest-pill" data-interest="Dance">💃 Dance & Choreography</div>
+                <div class="interest-pill" data-interest="Acting">🎭 Theatre & Street Drama</div>
+                <div class="interest-pill" data-interest="Photography">📷 Photography</div>
+                <div class="interest-pill" data-interest="Film Making">🎬 Filmmaking & Video Editing</div>
+                <div class="interest-pill" data-interest="Painting">🎨 Painting & Murals</div>
+                <div class="interest-pill" data-interest="Fashion">👗 Fashion & Styling</div>
+                <div class="interest-pill" data-interest="Debate">🎤 Debating & MUN</div>
+            </div>
+        </div>
+
+        <!-- 4. SOCIAL & LEADERSHIP -->
+        <div class="interest-group">
+            <h3>🌱 Leadership, Social Impact & Policy</h3>
+            <div class="interest-cluster" id="groupSocial">
+                <div class="interest-pill" data-interest="Entrepreneurship">💼 Startups & E-Cell</div>
+                <div class="interest-pill" data-interest="Community Service">🤝 Community Service</div>
+                <div class="interest-pill" data-interest="Leadership">🧑‍💼 Team Leadership</div>
+                <div class="interest-pill" data-interest="Plantation">🌱 Environmental Drives</div>
+                <div class="interest-pill" data-interest="Event Management">📅 Event Organizing</div>
+                <div class="interest-pill" data-interest="Public Policy">🏛️ Public Policy & TEDx</div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 35px 0;">
+            <button class="btn btn-primary" style="padding: 16px 44px; font-size: 16px;" onclick="computeRecommendations()">
+                🚀 Compute Top Club Recommendations
+            </button>
+        </div>
+
+        <!-- RESULTS CONTAINER -->
+        <div id="resultsSection" style="display: none;">
+            <h2 style="font-size: 22px; margin-bottom: 16px; color: var(--ink);">🎯 Top Recommended Clubs For You</h2>
+            <div id="recommendationsList"></div>
+        </div>
     </div>
 
-    <h3>🚀 Core Engineering & Space</h3>
-    <div class="interest-grid">
-        <button class="interest-btn" data-interest="Aerospace">🚀 Aerospace</button>
-        <button class="interest-btn" data-interest="Rocketry">🛰️ Rocketry</button>
-        <button class="interest-btn" data-interest="Astronomy">🌌 Astronomy</button>
-        <button class="interest-btn" data-interest="HAM Radio">📡 HAM Radio</button>
-    </div>
+    <!-- FLOATING CHATBOT BUTTON -->
+    <a href="chatbot.html" class="chatbot-fab" aria-label="Open AI Assistant" title="RVCE Club AI Assistant">🤖</a>
 
-    <h3>🎭 Cultural & Creative Arts</h3>
-    <div class="interest-grid">
-        <button class="interest-btn" data-interest="Music">🎵 Music</button>
-        <button class="interest-btn" data-interest="Dance">💃 Dance</button>
-        <button class="interest-btn" data-interest="Acting">🎭 Acting</button>
-        <button class="interest-btn" data-interest="Film Making">🎬 Film Making</button>
-        <button class="interest-btn" data-interest="Photography">📷 Photography</button>
-        <button class="interest-btn" data-interest="Fashion">👗 Fashion</button>
-        <button class="interest-btn" data-interest="Painting">🎨 Painting</button>
-        <button class="interest-btn" data-interest="Sketching">✏️ Sketching</button>
-        <button class="interest-btn" data-interest="Crochet">🧶 Crochet</button>
-        <button class="interest-btn" data-interest="Debate">🎤 Debate</button>
-    </div>
+    <footer>
+        <p>© 2026 RV College of Engineering | Club Recommendation Engine</p>
+    </footer>
 
-    <h3>🌱 Social, Leadership & Policy</h3>
-    <div class="interest-grid">
-        <button class="interest-btn" data-interest="Community Service">🤝 Community Service</button>
-        <button class="interest-btn" data-interest="Leadership">🧑‍💼 Leadership</button>
-        <button class="interest-btn" data-interest="Entrepreneurship">🚀 Entrepreneurship</button>
-        <button class="interest-btn" data-interest="Teaching">🧑‍🏫 Teaching</button>
-        <button class="interest-btn" data-interest="Social Awareness">📢 Social Awareness</button>
-        <button class="interest-btn" data-interest="Plantation">🌱 Plantation</button>
-        <button class="interest-btn" data-interest="Event Management">📅 Event Management</button>
-        <button class="interest-btn" data-interest="Public Policy">🏛️ Public Policy</button>
-    </div>
-</div>
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            renderNavbar('recommend');
 
-<button class="recommend-btn" onclick="recommendClubs()">Find My Clubs</button>
+            // Preload user's saved interests if logged in
+            const user = getUser();
+            if (user.username) {
+                fetch(`/api/auth/profile/${user.username}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.interests && Array.isArray(data.interests)) {
+                            data.interests.forEach(interest => {
+                                const pill = document.querySelector(`.interest-pill[data-interest="${interest}"]`);
+                                if (pill) pill.classList.add("selected");
+                            });
+                            updateSelectedCount();
+                        }
+                    }).catch(() => {});
+            }
 
-<div class="results">
-    <div id="result"></div>
-</div>
+            // Click listener for interest pills
+            document.querySelectorAll(".interest-pill").forEach(pill => {
+                pill.addEventListener("click", () => {
+                    pill.classList.toggle("selected");
+                    updateSelectedCount();
+                });
+            });
+        });
 
-<div id="recommendModal" class="modal">
-    <div class="modal-content">
-        <span class="close-button" onclick="closeRecommendModal()">&times;</span>
-        <div id="modalBody"></div>
-    </div>
-</div>
-
-<a href="chatbot.html" class="chatbot-fab" aria-label="Open Chatbot" title="Open Chatbot">&#129302;</a>
-
-<script>
-    document.querySelectorAll(".interest-btn").forEach(btn => {
-        btn.addEventListener("click", () => btn.classList.toggle("active"));
-    });
-
-    let currentRecommendations = [];
-
-    function recommendClubs() {
-        const selected = Array.from(document.querySelectorAll(".interest-btn.active")).map(btn => btn.dataset.interest);
-        const resultBox = document.getElementById("result");
-
-        if (selected.length === 0) {
-            resultBox.innerHTML = "<p style='text-align:center; color:#888;'>Please select at least one interest.</p>";
-            return;
+        function updateSelectedCount() {
+            const count = document.querySelectorAll(".interest-pill.selected").length;
+            document.getElementById("selectedCount").innerText = count;
         }
 
-        fetch("http://localhost:3000/api/recommend", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ interests: selected })
-        })
-        .then(res => res.json())
-        .then(data => {
-            currentRecommendations = data; 
-            resultBox.innerHTML = "<h2 style='margin-bottom:25px; color:var(--ink); font-weight:800;'>Top Picks for You</h2>";
-            
-            if (data.length === 0) {
-                resultBox.innerHTML += "<p style='text-align:center;'>No matching clubs found for these interests.</p>";
+        function clearAllInterests() {
+            document.querySelectorAll(".interest-pill.selected").forEach(p => p.classList.remove("selected"));
+            updateSelectedCount();
+            document.getElementById("resultsSection").style.display = "none";
+        }
+
+        async function computeRecommendations() {
+            const selected = Array.from(document.querySelectorAll(".interest-pill.selected"))
+                .map(p => p.dataset.interest);
+
+            if (selected.length === 0) {
+                showToast("Please select at least 1 interest to get recommendations!", "warning");
                 return;
             }
 
-            data.forEach((club, index) => {
-                resultBox.innerHTML += `
-                    <div class="result-card" onclick="openRecommendModal(${index})">
-                        <span class="tag">${club.category}</span>
-                        <h3 style="margin-top:12px; color:var(--brand);">${club.club_name}</h3>
-                        <p style="color:#64748b;">${club.description ? club.description.substring(0, 150) + '...' : 'View full details'}</p>
-                    </div>`;
-            });
-        });
-    }
+            const resultsSection = document.getElementById("resultsSection");
+            const list = document.getElementById("recommendationsList");
+            list.innerHTML = `<p style="color:var(--ink-muted); text-align:center; padding:30px;">Analyzing database relationships...</p>`;
+            resultsSection.style.display = "block";
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
 
-    function openRecommendModal(index) {
-        const club = currentRecommendations[index];
-        const modalBody = document.getElementById("modalBody");
-        modalBody.innerHTML = `
-            <h1 style="color: var(--brand); font-weight: 800;">${club.club_name}</h1>
-            <p style="text-transform: uppercase; font-size: 13px; font-weight: 700; color: var(--brand);">${club.category} Club</p>
-            <p style="margin: 20px 0; line-height: 1.8; color: #4b5563;">${club.description || 'No description available.'}</p>
-            <div style="background: var(--bg-light); padding: 30px; border-radius: 18px; border-left: 6px solid var(--brand);">
-                <h3 style="margin:0; border:none; padding:0;">🏆 Notable Achievements</h3>
-                <div style="white-space: pre-wrap; margin-top:10px;">${club.achievement_text || "No achievements listed."}</div>
-            </div>`;
-        document.getElementById("recommendModal").style.display = "block";
-        document.body.style.overflow = "hidden";
-    }
+            try {
+                const res = await fetch("/api/recommend", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ interests: selected })
+                });
 
-    function closeRecommendModal() {
-        document.getElementById("recommendModal").style.display = "none";
-        document.body.style.overflow = "auto";
-    }
-</script>
+                if (!res.ok) throw new Error("Failed to calculate recommendations.");
+                const clubs = await res.json();
+
+                if (clubs.length === 0) {
+                    list.innerHTML = `
+                        <div style="background:white; padding:40px; border-radius:var(--radius-lg); text-align:center; border:1px solid var(--border);">
+                            <p style="font-size:30px; margin-bottom:10px;">🔍</p>
+                            <h3>No direct match found</h3>
+                            <p style="color:var(--ink-muted);">Try choosing more varied interests or explore all clubs on the home tab.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                list.innerHTML = clubs.map(c => {
+                    const matchedBadges = (c.matched_tags || [])
+                        .map(t => `<span class="tag-pill" style="background:#dcfce7; color:#166534; font-weight:700;">✓ ${t}</span>`).join('');
+
+                    return `
+                        <div class="recommend-result-card">
+                            <div style="flex: 1;">
+                                <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                                    <h3 style="font-size: 20px; color: var(--ink);">${c.club_name}</h3>
+                                    <span class="club-badge ${c.category === 'Technical' ? 'badge-tech' : 'badge-cultural'}">${c.category}</span>
+                                    <span class="match-badge">🎯 ${c.match_score}% Match</span>
+                                </div>
+                                <p style="font-size: 14px; color: var(--ink-2); margin-bottom: 12px; line-height: 1.6;">
+                                    ${c.description || 'Explore this dynamic student team.'}
+                                </p>
+                                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                                    <span style="font-size:12px; color:var(--ink-muted); font-weight:600;">Matched Interests:</span>
+                                    ${matchedBadges}
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:8px; min-width:140px;">
+                                <button class="btn btn-primary btn-sm" onclick="openApplyForm(${c.id}, '${c.club_name.replace(/'/g, "\\'")}')">Apply to Join</button>
+                                <button class="btn btn-secondary btn-sm" onclick="openClubModal(${c.id})">Full Profile</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                list.innerHTML = `<p style="color:var(--danger); text-align:center; padding:30px;">Error calculating recommendations.</p>`;
+            }
+        }
+    </script>
 </body>
 </html>

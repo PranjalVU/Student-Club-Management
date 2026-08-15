@@ -3,117 +3,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Applications | RVCE Clubs</title>
+    <title>My Applications & Memberships | RVCE Clubs</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        body { background-color: var(--bg); }
-        .status-container { max-width: 900px; margin: 60px auto; padding: 0 20px 40px; }
-        .status-header { text-align: center; margin-bottom: 30px; }
-        .status-header h1 { color: var(--ink); font-weight: 800; }
-        .status-card {
-            background: var(--card);
-            padding: 25px;
-            border-radius: 16px;
+        .status-container {
+            max-width: 900px;
+            margin: 40px auto 80px;
+            padding: 0 24px;
+        }
+        .status-card-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
             margin-bottom: 18px;
+            box-shadow: var(--shadow-sm);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: var(--shadow-1);
-            border: 1px solid rgba(15, 23, 42, 0.06);
-            border-left: 8px solid #cbd5e1;
-            transition: transform 0.2s;
+            border-left: 6px solid #cbd5e1;
+            transition: var(--transition);
         }
-        .status-card:hover { transform: translateY(-2px); }
+        .status-card-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        .status-Active { border-left-color: var(--success); }
+        .status-Pending { border-left-color: var(--warning); }
+        .status-Rejected { border-left-color: var(--danger); }
 
-        .status-Active { border-left-color: #22c55e; }
-        .status-Pending { border-left-color: #eab308; }
-        .status-Rejected { border-left-color: #ef4444; }
-
-        .badge {
+        .status-pill {
             padding: 6px 14px;
-            border-radius: 20px;
+            border-radius: var(--radius-full);
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 800;
             text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
-        .badge-Active { background: #dcfce7; color: #166534; }
-        .badge-Pending { background: #fef9c3; color: #854d0e; }
-        .badge-Rejected { background: #fee2e2; color: #991b1b; }
+        .pill-Active { background: #dcfce7; color: #166534; }
+        .pill-Pending { background: #fef3c7; color: #92400e; }
+        .pill-Rejected { background: #fee2e2; color: #991b1b; }
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="logo-container">
-            <img src="images/images.png" alt="RVCE Logo" class="nav-logo">
-            <span class="logo-text">RVCE Clubs</span>
-        </div>
-        <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="cultural.html">Cultural</a></li>
-            <li><a href="technical.html">Technical</a></li>
-            <li><a class="login-btn" href="#" onclick="logout()">Logout</a></li>
-        </ul>
-    </nav>
+    <div id="mainNavbar"></div>
 
     <div class="status-container">
-        <div class="status-header">
-            <h1>My Membership Status</h1>
-            <p style="color: #64748b;">Track your applications and club memberships below.</p>
+        <div style="text-align: center; margin-bottom: 35px;">
+            <span class="club-badge badge-tech" style="font-size: 12px; padding: 6px 14px;">📋 Student Application Dashboard</span>
+            <h1 style="font-size: 34px; margin: 12px 0 8px;">My Club Applications & Status</h1>
+            <p style="color: var(--ink-muted); max-width: 550px; margin: 0 auto;">Track the review status of your club submissions and manage active memberships.</p>
         </div>
 
-        <div id="statusList">
-            <p>Loading your applications...</p>
+        <div id="applicationsList">
+            <p style="text-align:center; padding:40px; color:var(--ink-muted);">Loading your applications...</p>
         </div>
     </div>
 
-    <a href="chatbot.html" class="chatbot-fab" aria-label="Open Chatbot" title="Open Chatbot">&#129302;</a>
+    <!-- FLOATING CHATBOT BUTTON -->
+    <a href="chatbot.html" class="chatbot-fab" aria-label="Open AI Assistant" title="RVCE Club AI Assistant">🤖</a>
 
+    <footer>
+        <p>© 2026 RV College of Engineering | Student Affairs</p>
+    </footer>
+
+    <script src="app.js"></script>
     <script>
-        async function fetchMyStatus() {
-            const username = localStorage.getItem("username");
-            if (!username) {
-                alert("Please login to view your status.");
-                window.location.href = "login.html";
-                return;
-            }
+        document.addEventListener("DOMContentLoaded", () => {
+            renderNavbar('status');
+            requireAuth();
+            loadStudentMemberships();
+        });
+
+        async function loadStudentMemberships() {
+            const user = getUser();
+            const container = document.getElementById("applicationsList");
 
             try {
-                const res = await fetch(`/api/memberships/my-clubs/${username}`);
-                const applications = await res.json();
+                const res = await fetch(`/api/memberships/my-clubs/${user.username}`);
+                if (!res.ok) throw new Error("Failed to fetch applications.");
+                const items = await res.json();
 
-                const list = document.getElementById("statusList");
-                if (applications.length === 0) {
-                    list.innerHTML = `
-                        <div style="text-align:center; padding: 40px;">
-                            <p>You haven't applied to any clubs yet.</p>
-                            <a href="index.html" style="color: var(--brand); font-weight:700;">Explore Clubs Now &rarr;</a>
-                        </div>`;
+                if (items.length === 0) {
+                    container.innerHTML = `
+                        <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 50px 20px; text-align: center; box-shadow: var(--shadow-sm);">
+                            <p style="font-size: 36px; margin-bottom: 12px;">📝</p>
+                            <h3 style="color: var(--ink); margin-bottom: 8px;">You haven't applied to any clubs yet</h3>
+                            <p style="color: var(--ink-muted); font-size: 14px; margin-bottom: 24px;">Explore 37+ technical teams and cultural societies to find where you belong.</p>
+                            <a href="index.html" class="btn btn-primary btn-sm">Explore Clubs & Apply Now →</a>
+                        </div>
+                    `;
                     return;
                 }
 
-                list.innerHTML = applications.map(app => `
-                    <div class="status-card status-${app.status}">
-                        <div>
-                            <h2 style="font-size: 20px; color: var(--ink);">${app.club_name}</h2>
-                            <p style="font-size: 14px; color: #64748b;">Applied on: ${new Date(app.joined_date).toLocaleDateString()}</p>
+                container.innerHTML = items.map(app => {
+                    const isTech = app.category === 'Technical';
+                    let statusHelp = '';
+                    if (app.status === 'Pending') {
+                        statusHelp = `<span style="color: var(--warning-dark); font-size: 12px;">⏳ Under faculty review</span>`;
+                    } else if (app.status === 'Active') {
+                        statusHelp = `<span style="color: var(--success-dark); font-size: 12px;">🎉 Official Member</span>`;
+                    } else {
+                        statusHelp = `<span style="color: var(--danger-dark); font-size: 12px;">❌ Application declined</span>`;
+                    }
+
+                    return `
+                        <div class="status-card-item status-${app.status}">
+                            <div>
+                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                                    <h3 style="font-size: 18px; color: var(--ink);">${app.club_name}</h3>
+                                    <span class="club-badge ${isTech ? 'badge-tech' : 'badge-cultural'}">${app.category}</span>
+                                </div>
+                                <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 4px;">
+                                    Applied on: ${new Date(app.joined_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                </p>
+                                <div>${statusHelp}</div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
+                                <span class="status-pill pill-${app.status}">${app.status}</span>
+                                <button class="btn btn-secondary btn-sm" onclick="openClubModal(${app.club_id})">View Club Info</button>
+                            </div>
                         </div>
-                        <span class="badge badge-${app.status}">${app.status}</span>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
+
             } catch (err) {
-                console.error(err);
-                document.getElementById("statusList").innerHTML = "Error loading data.";
+                container.innerHTML = `<p style="color:var(--danger); text-align:center; padding:40px;">Error loading applications.</p>`;
             }
         }
-
-        function logout() {
-            localStorage.clear();
-            window.location.href = "login.html";
-        }
-
-        fetchMyStatus();
     </script>
 </body>
 </html>
-
-

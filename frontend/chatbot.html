@@ -1,201 +1,226 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Club Chatbot | RVCE</title>
-  <link rel="stylesheet" href="style.css">
-  <style>
-    body {
-      margin: 0;
-      background: transparent;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-    }
-
-    .chat-container {
-      width: 500px;
-      height: 600px;
-      background: var(--card);
-      border-radius: 20px;
-      box-shadow: var(--shadow-2);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      border: 1px solid rgba(15, 23, 42, 0.08);
-    }
-
-    .chat-header {
-      background: linear-gradient(120deg, var(--brand), var(--brand-2));
-      color: white;
-      padding: 20px;
-      text-align: center;
-      font-size: 20px;
-      font-weight: bold;
-      letter-spacing: 1px;
-      font-family: var(--font-heading);
-    }
-
-    .chat-box {
-      flex: 1;
-      padding: 20px;
-      overflow-y: auto;
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-
-    /* Message Bubbles */
-    .message {
-      max-width: 80%;
-      padding: 12px 16px;
-      border-radius: 15px;
-      font-size: 15px;
-      line-height: 1.5;
-      position: relative;
-    }
-
-    .bot {
-      align-self: flex-start;
-      background: var(--white);
-      color: var(--ink-2);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      border-bottom-left-radius: 2px;
-    }
-
-    .user {
-      align-self: flex-end;
-      background: var(--brand);
-      color: white;
-      border-bottom-right-radius: 2px;
-    }
-
-    .chat-input {
-      display: flex;
-      padding: 15px;
-      background: var(--white);
-      border-top: 1px solid rgba(15, 23, 42, 0.08);
-    }
-
-    .chat-input input {
-      flex: 1;
-      padding: 12px 15px;
-      border: 1px solid rgba(15, 23, 42, 0.12);
-      border-radius: 25px;
-      outline: none;
-      font-size: 15px;
-      background: #f8fafc;
-    }
-
-    .chat-input button {
-      background: var(--brand);
-      color: white;
-      border: none;
-      padding: 0 20px;
-      margin-left: 10px;
-      border-radius: 25px;
-      cursor: pointer;
-      font-weight: bold;
-      transition: 0.3s;
-    }
-
-    .chat-input button:hover {
-      background: var(--brand-dark);
-    }
-
-    /* Scrollbar Styling */
-    .chat-box::-webkit-scrollbar { width: 6px; }
-    .chat-box::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Club Assistant | RVCE</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .chat-app-wrapper {
+            max-width: 860px;
+            margin: 30px auto 40px;
+            padding: 0 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+        .chat-window {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            height: 680px;
+            overflow: hidden;
+        }
+        .chat-header-bar {
+            background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
+            color: white;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .chat-bubble {
+            max-width: 82%;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .bubble-bot {
+            align-self: flex-start;
+            background: white;
+            color: var(--ink);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+        .bubble-user {
+            align-self: flex-end;
+            background: var(--brand);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .quick-chips-container {
+            padding: 12px 20px;
+            background: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        .quick-chip {
+            background: var(--bg-subtle);
+            color: var(--ink-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .quick-chip:hover {
+            background: var(--brand-light);
+            color: var(--brand);
+            border-color: var(--brand);
+        }
+        .chat-input-bar {
+            padding: 16px 20px;
+            background: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+    </style>
 </head>
 <body>
+    <div id="mainNavbar"></div>
 
-<div class="chat-container">
-  <div class="chat-header">&#129302; RVCE Club Assistant</div>
+    <div class="chat-app-wrapper">
+        <div class="chat-window">
+            <div class="chat-header-bar">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size: 26px;">🤖</span>
+                    <div>
+                        <strong style="font-size: 16px; font-family: var(--font-heading);">RVCE Club Assistant</strong>
+                        <p style="font-size: 12px; opacity: 0.85;">Answers queries on 37+ clubs, achievements & events</p>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-sm" style="background: rgba(255,255,255,0.15); color:white; border:none;" onclick="clearChat()">Clear Chat</button>
+            </div>
 
-  <div id="chatBox" class="chat-box">
-    <div class="message bot">
-      Hi! I can give you detailed info about any club. Try asking "Tell me about Ashwa Racing" or just "What are the dance clubs?".
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-bubble bubble-bot">
+                    👋 <strong>Hello! I am your RVCE Club AI Assistant.</strong><br><br>
+                    You can ask me anything about college clubs, achievements, contacts, upcoming workshops, or recommendations!<br><br>
+                    <em>Try clicking one of the quick suggestions below or typing your question.</em>
+                </div>
+            </div>
+
+            <div class="quick-chips-container">
+                <button class="quick-chip" onclick="askQuickPrompt('Tell me about Ashwa Racing')">🏎️ Ashwa Racing</button>
+                <button class="quick-chip" onclick="askQuickPrompt('What are the upcoming events?')">📅 Upcoming Events</button>
+                <button class="quick-chip" onclick="askQuickPrompt('Show all Cultural clubs')">🎭 Cultural Clubs</button>
+                <button class="quick-chip" onclick="askQuickPrompt('Suggest clubs for AI and robotics')">🤖 Robotics & AI</button>
+                <button class="quick-chip" onclick="askQuickPrompt('Who to contact for Coding Club?')">👤 Coding Club Lead</button>
+                <button class="quick-chip" onclick="askQuickPrompt('What clubs did I join?')">📋 My Memberships</button>
+            </div>
+
+            <form class="chat-input-bar" onsubmit="handleChatSubmit(event)">
+                <input type="text" id="chatInput" class="form-control" placeholder="Ask about any club, event, or recommendation..." autocomplete="off">
+                <button type="submit" class="btn btn-primary" style="padding: 11px 22px;">Send ➔</button>
+            </form>
+        </div>
     </div>
-  </div>
 
-  <div class="chat-input">
-    <input type="text" id="userInput" placeholder="Ask about clubs or interests..." onkeydown="if(event.key==='Enter') sendMessage()">
-    <button onclick="sendMessage()">Send</button>
-  </div>
-</div>
+    <footer>
+        <p>© 2026 RV College of Engineering | Natural Language Assistant</p>
+    </footer>
 
-<script>
-  function addMessage(text, type) {
-    const chatBox = document.getElementById("chatBox");
-    const div = document.createElement("div");
-    div.className = "message " + type;
-    // innerHTML handles bold text and breaks from the database
-    div.innerHTML = text;
-    chatBox.appendChild(div);
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            renderNavbar();
+        });
 
-  function sendMessage() {
-    const input = document.getElementById("userInput");
-    const msg = input.value.trim();
-    if (!msg) return;
+        function clearChat() {
+            document.getElementById("chatMessages").innerHTML = `
+                <div class="chat-bubble bubble-bot">
+                    Chat cleared! How can I help you today with RVCE student clubs?
+                </div>
+            `;
+        }
 
-    addMessage(msg, "user");
-    input.value = "";
+        function askQuickPrompt(text) {
+            document.getElementById("chatInput").value = text;
+            handleChatSubmit(new Event('submit'));
+        }
 
-    const username = localStorage.getItem("username");
-    fetch("http://localhost:3000/api/chatbot", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: msg, username })
-    })
-    .then(res => res.json())
-    .then(data => {
-      // Replaces newlines with <br> for HTML display
-      const formattedReply = data.reply.replace(/\n/g, "<br>");
-      addMessage(formattedReply, "bot");
-    })
-    .catch(() => {
-      addMessage("Sorry, I'm having trouble connecting to the club database. ❌", "bot");
-    });
-  }
+        function formatMarkdown(text) {
+            if (!text) return "";
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/_(.*?)_/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>');
+        }
 
-  function addMessage(text, type) {
-    const chatBox = document.getElementById("chatBox");
-    const div = document.createElement("div");
-    div.className = "message " + type;
-    chatBox.appendChild(div);
-    chatBox.scrollTop = chatBox.scrollHeight;
+        async function handleChatSubmit(event) {
+            if (event) event.preventDefault();
+            const input = document.getElementById("chatInput");
+            const query = input.value.trim();
+            if (!query) return;
 
-    if (type === "bot") {
-        let i = 0;
-        // The replace allows us to render bold text properly while typing
-        const formattedText = text.replace(/\n/g, "<br>");
-        
-        function typeWriter() {
-            if (i < formattedText.length) {
-                // If we hit a tag like <br>, we want to skip it to avoid showing raw code
-                if (formattedText.substring(i, i + 4) === "<br>") {
-                    div.innerHTML += "<br>";
-                    i += 4;
-                } else {
-                    div.innerHTML += formattedText.charAt(i);
-                    i++;
-                }
-                setTimeout(typeWriter, 15); // Adjust speed here
+            const chatMessages = document.getElementById("chatMessages");
+
+            // Append User Bubble
+            const userBubble = document.createElement("div");
+            userBubble.className = "chat-bubble bubble-user";
+            userBubble.innerText = query;
+            chatMessages.appendChild(userBubble);
+            input.value = "";
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Loading Bubble
+            const loadingBubble = document.createElement("div");
+            loadingBubble.className = "chat-bubble bubble-bot";
+            loadingBubble.id = "botTypingBubble";
+            loadingBubble.innerHTML = `<em>Thinking... 🤖</em>`;
+            chatMessages.appendChild(loadingBubble);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            const user = getUser();
+
+            try {
+                const res = await fetch("/api/chatbot", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: query, username: user.username })
+                });
+
+                const data = await res.json();
+                loadingBubble.remove();
+
+                const botBubble = document.createElement("div");
+                botBubble.className = "chat-bubble bubble-bot";
+                botBubble.innerHTML = formatMarkdown(data.reply || "I couldn't process that query.");
+                chatMessages.appendChild(botBubble);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            } catch (err) {
+                loadingBubble.remove();
+                const errBubble = document.createElement("div");
+                errBubble.className = "chat-bubble bubble-bot";
+                errBubble.innerHTML = `❌ Connection error. Please ensure your backend is running.`;
+                chatMessages.appendChild(errBubble);
             }
         }
-        typeWriter();
-    } else {
-        div.innerHTML = text;
-    }
-}
-
-</script>
-
+    </script>
 </body>
 </html>
-

@@ -2,142 +2,135 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Login | RVCE Club Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | RVCE Club Management Portal</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
-        /* Existing styles maintained ... */
         body {
-            background:
-                radial-gradient(1200px 600px at 80% -10%, rgba(34, 197, 94, 0.12), transparent 55%),
-                radial-gradient(900px 500px at -10% 20%, rgba(14, 165, 233, 0.14), transparent 55%),
-                linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
-            height: 100vh;
+            background: radial-gradient(1200px 600px at 50% 0%, rgba(2, 132, 199, 0.15) 0%, transparent 100%),
+                        linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 40px 20px;
         }
-
-        .auth-container { 
-            width: 420px; 
-            background: var(--card); 
-            padding: 50px; 
-            border-radius: 24px; 
-            backdrop-filter: blur(10px);
-            box-shadow: var(--shadow-2); 
-            text-align: center; 
-            border: 1px solid rgba(15, 23, 42, 0.08);
-            position: relative;
-            overflow: hidden;
+        .auth-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 440px;
+            padding: 40px;
+            box-shadow: var(--shadow-xl);
+            text-align: center;
         }
-
-        /* Existing CSS continues ... */
-        #auth-title { color: var(--ink); font-weight: 800; font-size: 28px; margin-bottom: 30px; letter-spacing: -1px; }
-        input, select { width: 100%; padding: 14px; margin: 12px 0; border: 1.5px solid rgba(15, 23, 42, 0.12); border-radius: 12px; box-sizing: border-box; font-size: 15px; transition: var(--transition); background: #f8fafc; }
-        .btn { width: 100%; background: var(--brand); color: white; border: none; padding: 16px; border-radius: 12px; cursor: pointer; font-size: 16px; font-weight: 700; transition: var(--transition); margin-top: 20px; box-shadow: 0 10px 24px rgba(14, 165, 233, 0.35); }
-        .toggle-link { margin-top: 25px; display: block; color: var(--brand); cursor: pointer; text-decoration: none; font-size: 14px; font-weight: 600; }
-        label { display: block; text-align: left; font-size: 13px; font-weight: 600; color: #64748b; margin-left: 5px; margin-bottom: -5px; }
+        .demo-pills-box {
+            background: var(--bg-subtle);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-top: 24px;
+            border: 1px solid var(--border);
+            text-align: left;
+        }
     </style>
 </head>
 <body>
-    <div class="auth-container">
-        <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom: 10px;">
-            <img src="images/images.png" alt="RVCE Logo" style="height:36px; width:auto; object-fit:contain;">
-            <span style="font-family: var(--font-heading); font-weight:700; color: var(--ink); font-size:20px;">RVCE Clubs</span>
+    <div class="auth-card">
+        <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:12px;">
+            <img src="images/images.png" alt="RVCE Logo" style="height:44px; width:auto;" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/3/30/RVCE_New_Logo.JPG'">
+            <span style="font-family: var(--font-heading); font-size:22px; font-weight:800; color:var(--ink);">RVCE Clubs</span>
         </div>
-        <h2 id="auth-title">Welcome Back</h2>
-        <p id="auth-subtitle" style="color:#64748b; font-size:14px; margin:-18px 0 24px;">Sign in to access recommendations, chatbot, and club updates.</p>
         
-        <input type="text" id="username" placeholder="Username" required>
-        <input type="password" id="password" placeholder="Password" required>
+        <h1 style="font-size: 24px; margin-bottom: 6px;">Sign In to Portal</h1>
+        <p style="color: var(--ink-muted); font-size: 14px; margin-bottom: 24px;">Access club recommendations, applications, and event calendar.</p>
 
-        <div id="signup-only" style="display: none;">
-            <label>Select Your Role</label>
-            <select id="role">
-                <option value="student">Student</option>
-                <option value="faculty">Faculty Advisor</option>
-                <option value="admin">System Admin</option>
-            </select>
+        <form onsubmit="handleLogin(event)" style="text-align: left;">
+            <div class="form-group">
+                <label class="form-label">Username or Email</label>
+                <input type="text" id="loginUsername" class="form-control" placeholder="e.g. demo_student or student@rvce.edu.in" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Sign In ➔</button>
+        </form>
+
+        <div style="margin-top: 18px; font-size: 14px;">
+            <span style="color: var(--ink-muted);">New student at RVCE?</span>
+            <a href="signup.html" style="color: var(--brand); font-weight: 700; text-decoration: none;">Create an account</a>
         </div>
 
-        <button class="btn" onclick="handleAuth()" id="auth-btn">Sign In</button>
-        <div style="display:flex; gap:10px; margin-top:10px;">
-            <button class="btn" style="background:#22c55e; box-shadow:none; margin-top:0;" onclick="demoLogin('student')">Demo Student</button>
-            <button class="btn" style="background:#f97316; box-shadow:none; margin-top:0;" onclick="demoLogin('faculty')">Demo Faculty</button>
+        <!-- 1-CLICK DEMO ACCOUNTS FOR INSTANT TESTING -->
+        <div class="demo-pills-box">
+            <span style="font-size: 11px; font-weight: 800; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.05em; display:block; margin-bottom: 8px;">
+                ⚡ One-Click Demo Logins for Testing:
+            </span>
+            <div style="display: flex; gap: 8px; flex-direction: column;">
+                <button type="button" class="btn btn-secondary btn-sm" style="justify-content: space-between;" onclick="demoLoginFill('demo_student', 'student123')">
+                    <span>🎓 <strong>Student Account</strong></span>
+                    <span style="font-size: 11px; color: var(--ink-light);">demo_student</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" style="justify-content: space-between;" onclick="demoLoginFill('demo_faculty', 'faculty123')">
+                    <span>🛡️ <strong>Faculty Advisor</strong></span>
+                    <span style="font-size: 11px; color: var(--ink-light);">demo_faculty</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" style="justify-content: space-between;" onclick="demoLoginFill('demo_admin', 'admin123')">
+                    <span>⚙️ <strong>Administrator</strong></span>
+                    <span style="font-size: 11px; color: var(--ink-light);">demo_admin</span>
+                </button>
+            </div>
         </div>
-        <span class="toggle-link" onclick="toggleMode()" id="toggle-text">New to the portal? Create an account</span>
-        <p style="margin-top: 14px; color:#94a3b8; font-size:12px;">By continuing, you agree to the campus usage guidelines.</p>
     </div>
 
+    <script src="app.js"></script>
     <script>
-        let isLogin = true;
-
-        function toggleMode() {
-            isLogin = !isLogin;
-            document.getElementById("auth-title").innerText = isLogin ? "Welcome Back" : "Create Account";
-            document.getElementById("auth-btn").innerText = isLogin ? "Sign In" : "Register";
-            document.getElementById("toggle-text").innerText = isLogin ? "New to the portal? Create an account" : "Already have an account? Sign in";
-            const signupOnly = document.getElementById("signup-only");
-            if (signupOnly) signupOnly.style.display = isLogin ? "none" : "block";
-            document.getElementById("auth-subtitle").innerText = isLogin
-                ? "Sign in to access recommendations, chatbot, and club updates."
-                : "Create your account to explore clubs and personalized matches.";
+        function demoLoginFill(u, p) {
+            document.getElementById("loginUsername").value = u;
+            document.getElementById("loginPassword").value = p;
+            handleLogin(new Event('submit'));
         }
 
-        function handleAuth() {
-            const username = document.getElementById("username").value.trim();
-            const password = document.getElementById("password").value.trim();
-            const role = isLogin ? undefined : document.getElementById("role").value;
+        async function handleLogin(event) {
+            if (event) event.preventDefault();
+            const username = document.getElementById("loginUsername").value.trim();
+            const password = document.getElementById("loginPassword").value.trim();
 
             if (!username || !password) {
-                alert("Please fill in all fields.");
+                showToast("Please enter username and password.", "error");
                 return;
             }
 
-            const endpoint = isLogin ? "/api/auth/login" : "/api/auth/signup";
+            try {
+                const res = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
+                });
 
-            fetch(`http://localhost:3000${endpoint}`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username, password, role })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.error) {
-                    alert(data.error);
-                } else {
-                    if (isLogin) {
-                        // Store session data locally
-                        localStorage.setItem("role", data.role);
-                        localStorage.setItem("username", data.username);
-                        
-                        // ROLE-BASED REDIRECTION
-                        if (data.role === "admin") {
-                            window.location.href = "admin.html"; // Redirect to addition/deletion page
-                        } else if (data.role === "faculty") {
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem("username", data.username);
+                    localStorage.setItem("role", data.role);
+                    localStorage.setItem("email", data.email);
+                    localStorage.setItem("fullName", data.full_name);
+
+                    showToast(`Welcome back, ${data.username}!`, "success");
+
+                    setTimeout(() => {
+                        if (data.role === 'admin') {
+                            window.location.href = "admin.html";
+                        } else if (data.role === 'faculty') {
                             window.location.href = "faculty_dashboard.html";
                         } else {
                             window.location.href = "index.html";
                         }
-                    } else {
-                        alert("Account created! Please sign in.");
-                        toggleMode();
-                    }
+                    }, 600);
+                } else {
+                    showToast(data.error || "Invalid username or password.", "error");
                 }
-            })
-            .catch(err => {
-                console.error("Auth Error:", err);
-                alert("Server connection failed. Make sure your backend is running.");
-            });
-        }
-
-        function demoLogin(role) {
-            localStorage.setItem("role", role);
-            localStorage.setItem("username", role === "faculty" ? "demo_faculty" : "demo_student");
-            if (role === "faculty") {
-                window.location.href = "faculty_dashboard.html";
-            } else {
-                window.location.href = "index.html";
+            } catch (err) {
+                showToast("Cannot connect to server. Ensure backend is running.", "error");
             }
         }
     </script>

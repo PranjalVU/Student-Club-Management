@@ -1,13 +1,22 @@
 {
-  "name": "backend",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "student-club-management-backend",
+  "version": "2.0.0",
+  "description": "Backend server and database integration for RVCE Student Club Management & Recommendation System",
+  "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "setup": "node init_db.js",
+    "init-db": "node init_db.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "student-club",
+    "rvce",
+    "mysql",
+    "express",
+    "recommendation-system"
+  ],
+  "author": "RVCE DBMS Project Team",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {

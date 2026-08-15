@@ -1,0 +1,9 @@
+{
+  "name": "student-club-management",
+  "version": "2.0.0",
+  "scripts": {
+    "start": "node backend/app.js",
+    "setup": "node backend/init_db.js",
+    "dev": "node --watch backend/app.js"
+  }
+}

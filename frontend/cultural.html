@@ -2,185 +2,124 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Cultural Clubs | RVCE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cultural Clubs & Creative Arts | RVCE</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --brand: #f97316;    --brand-2: #22c55e;
-            --bg: #f8fafc;       --card: #ffffff;
-            --ink: #0f172a;       --shadow-1: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            --shadow-2: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        .page-header-cultural {
+            padding: 60px 20px 50px;
+            text-align: center;
+            background: radial-gradient(800px 400px at 50% 0%, rgba(249, 115, 22, 0.15) 0%, transparent 100%),
+                        linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+            border-bottom: 1px solid var(--border);
         }
-        body { background-color: var(--bg); font-family: 'Inter', sans-serif; margin: 0; }
-        .page-header {
-            text-align: center; padding: 80px 20px; color: white; margin-bottom: 50px;
-            background: linear-gradient(135deg, #0f172a 0%, #f97316 60%, #22c55e 120%);
+        .page-header-cultural h1 {
+            font-size: 40px;
+            color: var(--cultural-brand);
+            margin-bottom: 12px;
         }
-        .club-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; padding: 0 20px 80px; }
-        .club-card {
-            background: var(--card); border-radius: 20px; padding: 40px; box-shadow: var(--shadow-1);
-            cursor: pointer; height: 280px; display: flex; flex-direction: column; justify-content: space-between;
-            position: relative; overflow: hidden; transition: 0.3s ease;
-        }
-        .club-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-2); border: 1px solid var(--brand); }
-        .hover-overlay {
-            position: absolute; bottom: 0; left: 0; width: 100%; height: 54px;
-            background: linear-gradient(120deg, var(--brand) 0%, var(--brand-2) 120%);
-            color: white; display: flex; align-items: center; justify-content: center;
-            font-weight: 600; transform: translateY(100%); transition: 0.3s ease;
-        }
-        .club-card:hover .hover-overlay { transform: translateY(0); }
-        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(8px); }
-        .modal-content { background: var(--card); margin: 5vh auto; padding: 50px; border-radius: 24px; width: 90%; max-width: 800px; max-height: 85vh; overflow-y: auto; position: relative; }
     </style>
 </head>
 <body>
-    <header class="page-header">
-        <h1>🎭 Cultural Clubs</h1>
-        <p>Arts, Music, Drama, and Social Initiatives at RVCE</p>
+    <div id="mainNavbar"></div>
+
+    <header class="page-header-cultural">
+        <span class="club-badge badge-cultural" style="font-size: 13px; padding: 6px 14px;">🎭 Performing Arts, Music, Literature & Heritage</span>
+        <h1 style="margin-top: 14px;">RVCE Cultural Societies</h1>
+        <p style="color: var(--ink-muted); max-width: 600px; margin: 0 auto;">Discover your creative expression in music, theatre, photography, dance, fashion, debate, and fine arts.</p>
     </header>
 
-    <div id="clubContainer" class="club-container"></div>
-
-    <div id="clubModal" class="modal">
-        <div class="modal-content">
-            <span onclick="closeModal()" style="position: absolute; right: 30px; top: 20px; font-size: 32px; cursor: pointer;">&times;</span>
-            <div id="modalBody"></div>
-            <div id="modalFooter" style="margin-top: 30px; display: flex; justify-content: flex-end;"></div>
+    <!-- FILTER & SEARCH BAR -->
+    <div class="filter-bar">
+        <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="culturalSearch" class="search-input" placeholder="Search cultural clubs (e.g. Alaap, CARV, Dance)..." oninput="handleCulturalSearch(this.value)">
+        </div>
+        <div style="font-size: 14px; font-weight: 700; color: var(--cultural-brand);">
+            🎭 17 Recognized Cultural Teams
         </div>
     </div>
 
-    <script>
-        const demoClubs = [
-            { id: 3, club_name: "Alaap", category: "Cultural", description: "The official music club of RVCE fostering musical talent across all genres." },
-            { id: 7, club_name: "Bookworm club", category: "Cultural", description: "Clubs for book lovers" },
-            { id: 8, club_name: "CARV English", category: "Cultural", description: "Premier English theatrical troupe fostering communication skills and self-expression." },
-            { id: 9, club_name: "CARV Hindi", category: "Cultural", description: "Hindi Drama Club of RVCE dedicated to social awareness and creative storytelling through theatre." },
-            { id: 11, club_name: "CubeX", category: "Cultural", description: "Student club dedicated to the art and sport of Speedcubing and Rubik's Cube enthusiasts." },
-            { id: 12, club_name: "DebSoc", category: "Cultural", description: "Debate Society focusing on oratory, critical thinking, and intellectual exchanges." },
-            { id: 14, club_name: "E-Cell", category: "Cultural", description: "Student-driven hub igniting entrepreneurial passion and leadership on campus." },
-            { id: 15, club_name: "Evoke", category: "Cultural", description: "Official fashion club celebrating innovation, individuality, and style on the ramp." },
-            { id: 16, club_name: "F/6.3 Photography", category: "Cultural", description: "Photography community dedicated to capturing moments and telling stories through the lens." },
-            { id: 17, club_name: "Footprints", category: "Cultural", description: "Premier dance club of RVCE with specialized Western, Classical, and Eastern teams." },
-            { id: 23, club_name: "Kannada CARV", category: "Cultural", description: "Official Kannada theatre club specializing in Center Stage Play, Mad Ads, and Street Play." },
-            { id: 26, club_name: "RAAG", category: "Cultural", description: "Youth and cultural club organizing Ethnic Day, DJ Nights, and campus spirit events." },
-            { id: 27, club_name: "Rotaract Club", category: "Cultural", description: "Community service and leadership development club affiliated with Rotary International." },
-            { id: 28, club_name: "RV QuizCorp", category: "Cultural", description: "Official quizzing club of RVCE fostering curiosity and intellectual engagement." },
-            { id: 29, club_name: "Sattva", category: "Cultural", description: "Art community for painting, sketching, and creative expression at RVCE." },
-            { id: 31, club_name: "Studio Zero", category: "Cultural", description: "Filmmaking club of RVCE for short films, skits, and cinematic event coverage." },
-            { id: 37, club_name: "TEDxRVCE", category: "Cultural", description: "Independently organized TED event at RVCE focused on ideas that inspire and ignite change." },
-            { id: 51, club_name: "Movie Club", category: "Cultural", description: "Shows movies" },
-            { id: 53, club_name: "Comickun", category: "Cultural", description: "Comic fans gang" }
-        ];
+    <!-- CLUBS GRID -->
+    <main class="club-grid" id="culturalGrid">
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--ink-muted);">
+            <p>Loading cultural clubs...</p>
+        </div>
+    </main>
 
-        let allClubsData = [];
-        const role = localStorage.getItem("role");
-        const currentUsername = localStorage.getItem("username");
+    <!-- FLOATING CHATBOT BUTTON -->
+    <a href="chatbot.html" class="chatbot-fab" aria-label="Open AI Assistant" title="RVCE Club AI Assistant">🤖</a>
+
+    <footer>
+        <p>© 2026 RV College of Engineering | Cultural Affairs Committee</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        let culturalClubs = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderNavbar('cultural');
+            loadCulturalClubs();
+        });
+
+        async function loadCulturalClubs() {
+            try {
+                const res = await fetch('/api/clubs/category/Cultural');
+                if (!res.ok) throw new Error("Failed to load clubs.");
+                culturalClubs = await res.json();
+                renderClubs(culturalClubs);
+            } catch (err) {
+                document.getElementById('culturalGrid').innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--danger);">
+                        Failed to load cultural clubs from server.
+                    </div>
+                `;
+            }
+        }
+
+        function handleCulturalSearch(query) {
+            const q = query.toLowerCase().trim();
+            const filtered = culturalClubs.filter(c => 
+                c.club_name.toLowerCase().includes(q) ||
+                (c.description && c.description.toLowerCase().includes(q)) ||
+                (c.interests && c.interests.toLowerCase().includes(q))
+            );
+            renderClubs(filtered);
+        }
 
         function renderClubs(data) {
-            allClubsData = data;
-            const container = document.getElementById("clubContainer");
-            if (!Array.isArray(data) || data.length === 0) {
-                container.innerHTML = "<h3>No clubs found in this category.</h3>";
+            const grid = document.getElementById('culturalGrid');
+            if (!data || data.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--ink-muted);">
+                        No cultural clubs match your query.
+                    </div>
+                `;
                 return;
             }
-            container.innerHTML = data.map((club, index) => `
-                <div class="club-card" onclick="openModal(${index})">
-                    <div>
-                        <h2>${club.club_name}</h2>
-                        <p style="color: #64748b; margin-top: 10px; font-size: 0.95rem;">
-                            ${club.description || 'Explore our club initiatives.'}
-                        </p>
-                    </div>
-                    <div class="hover-overlay">View Achievements & Events 🏆</div>
-                </div>
-            `).join('');
-        }
 
-        // Fetch Cultural Category clubs
-        fetch(`/api/clubs/category/Cultural`)
-            .then(res => res.json())
-            .then(data => {
-                if (Array.isArray(data) && data.length > 0) {
-                    renderClubs(data);
-                } else {
-                    renderClubs(demoClubs);
-                }
-            })
-            .catch(err => {
-                renderClubs(demoClubs);
-            });
-
-        async function openModal(index) {
-            const club = allClubsData[index];
-            let events = [];
-            try {
-                const eventRes = await fetch(`/api/clubs/events/${club.id}`);
-                events = await eventRes.json();
-            } catch (err) {
-                events = [];
-            }
-
-            // MAPPING: Convert achievement string into bullet points
-            let rawText = club.achievement_text || "";
-            const isPlaceholder = rawText.toLowerCase().includes("milestones coming soon") || 
-                                  rawText.toLowerCase().includes("winning moments");
-
-            let achievementHTML = (rawText && !isPlaceholder)
-                ? rawText.split('\n').map(line => `<li>${line.trim()}</li>`).join('')
-                : '<li>Winning moments will be updated shortly!</li>';
-
-            document.getElementById("modalBody").innerHTML = `
-                <h1 style="color: var(--ink); font-weight: 800;">${club.club_name}</h1>
-                <p style="margin: 20px 0; color: #64748b; line-height: 1.6;">${club.description || 'N/A'}</p>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                    <div style="background: #f8fafc; padding: 25px; border-radius: 20px; border-left: 6px solid var(--brand);">
-                        <h3>🏆 Achievements</h3>
-                        <ul style="font-size: 14px; padding-left: 20px; line-height: 1.7;">${achievementHTML}</ul>
-                    </div>
-                    <div style="background: #fff7ed; padding: 25px; border-radius: 20px; border-left: 6px solid var(--brand-2);">
-                        <h3>📅 Upcoming Events</h3>
-                        <div style="font-size: 14px;">
-                            ${events.length > 0 ? events.map(e => `
-                                <div style="margin-bottom: 12px; border-bottom: 1px solid #fed7aa; padding-bottom: 8px;">
-                                    <strong>${e.event_name}</strong><br>
-                                    <small>📍 ${e.venue} | 🗓️ ${new Date(e.event_date).toLocaleDateString()}</small>
-                                </div>`).join('') : '<p>No current events scheduled.</p>'}
+            grid.innerHTML = data.map(club => {
+                const tags = club.interests ? club.interests.split(', ').slice(0, 3) : ['Cultural'];
+                return `
+                    <div class="club-card" onclick="openClubModal(${club.id})">
+                        <div>
+                            <div class="club-card-header">
+                                <h3 class="club-title">${club.club_name}</h3>
+                                <span class="club-badge badge-cultural">Cultural</span>
+                            </div>
+                            <p class="club-desc">${club.description || 'Creative arts and cultural activities.'}</p>
+                            <div class="club-tags">
+                                ${tags.map(t => `<span class="tag-pill">#${t}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="club-card-footer">
+                            <span class="club-meta">👥 ${club.active_members || 0} active members</span>
+                            <span class="club-action-link" style="color: var(--cultural-brand);">View & Apply →</span>
                         </div>
                     </div>
-                </div>`;
-            
-            document.getElementById("modalFooter").innerHTML = (role === "student") 
-                ? `<button onclick="applyToClub(${club.id})" style="background: var(--brand); color: white; border: none; padding: 12px 25px; border-radius: 10px; font-weight: 700; cursor: pointer;">Apply to Join</button>`
-                : `<p style="font-size: 13px; color: #64748b; font-style: italic;">Logged in as: ${role}</p>`;
-
-            document.getElementById("clubModal").style.display = "block";
-            document.body.style.overflow = "hidden";
-        }
-
-        function closeModal() { 
-            document.getElementById("clubModal").style.display = "none"; 
-            document.body.style.overflow = "auto"; 
-        }
-
-        window.onclick = function(event) {
-            if (event.target == document.getElementById("clubModal")) closeModal();
-        }
-
-        async function applyToClub(clubId) {
-            if (!currentUsername) return alert("Please login first!");
-            const email = prompt("Enter your email:");
-            if (!email) return alert("Email is required.");
-            const phone = prompt("Enter your phone number:");
-            if (!phone) return alert("Phone number is required.");
-            const res = await fetch('/api/memberships/apply', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username: currentUsername, club_id: clubId, email, phone })
-            });
-            const result = await res.json();
-            alert(result.message || result.error);
+                `;
+            }).join('');
         }
     </script>
 </body>

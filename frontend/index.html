@@ -3,112 +3,222 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | RVCE Club Management</title>
+    <title>RVCE Student Club Management & Recommendation Portal</title>
     <link rel="stylesheet" href="style.css">
-    <script>
-        if (!localStorage.getItem("role")) {
-            window.location.href = "login.html";
-        }
-    </script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="logo-container">
-            <img src="images/images.png" alt="RVCE Logo" class="nav-logo">
-            <span class="logo-text">RVCE Clubs</span>
-        </div>
-        <ul class="nav-links" id="navLinks"></ul>
-    </nav>
+    <div id="mainNavbar"></div>
 
     <section class="hero">
-        <div class="hero-content" style="max-width: 720px;">
-            <h1>Elevate Your College Experience</h1>
-            <p style="margin: 0 auto;">Join elite technical teams, vibrant cultural groups, and lead community initiatives at RVCE.</p>
+        <div class="hero-pill">🎓 Official RVCE Student Activities Portal</div>
+        <h1>Elevate Your College Experience</h1>
+        <p>Explore 37+ world-class technical racing teams, innovative labs, and vibrant cultural arts societies at RV College of Engineering.</p>
+        <div class="hero-actions">
+            <a href="recommend.html" class="btn btn-primary">🎯 Find My Ideal Club</a>
+            <a href="chatbot.html" class="btn btn-secondary">🤖 Ask AI Assistant</a>
         </div>
     </section>
 
-    <section class="stats-bar" style="background: var(--bg-2); padding: 20px 0; border-bottom: 1px solid rgba(15, 23, 42, 0.08);">
-        <div style="display: flex; justify-content: center; gap: 50px; text-align: center;">
-            <div><strong style="font-size: 24px; color: var(--ink);">35+</strong><p style="font-size: 12px; color: #64748b;">Active Clubs</p></div>
-            <div><strong style="font-size: 24px; color: var(--ink);">100+</strong><p style="font-size: 12px; color: #64748b;">Achievements</p></div>
-            <div><strong style="font-size: 24px; color: var(--ink);">24/7</strong><p style="font-size: 12px; color: #64748b;">AI Assistant</p></div>
+    <!-- LIVE STATS COUNTER -->
+    <div class="stats-container" id="statsContainer">
+        <div class="stat-box">
+            <div class="stat-number" id="statClubs">37+</div>
+            <div class="stat-label">Active Clubs</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-number" id="statTech">20</div>
+            <div class="stat-label">Technical Teams</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-number" id="statCultural">17</div>
+            <div class="stat-label">Cultural Societies</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-number" id="statEvents">10+</div>
+            <div class="stat-label">Upcoming Events</div>
+        </div>
+    </div>
+
+    <!-- FILTER & SEARCH BAR -->
+    <div class="filter-bar">
+        <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="clubSearch" class="search-input" placeholder="Search by club name, robotics, music, coding..." oninput="handleSearch(this.value)">
+        </div>
+        <div class="category-tabs">
+            <button class="category-tab active" data-cat="all" onclick="filterCategory('all')">All Clubs (37)</button>
+            <button class="category-tab" data-cat="Technical" onclick="filterCategory('Technical')">💻 Technical (20)</button>
+            <button class="category-tab" data-cat="Cultural" onclick="filterCategory('Cultural')">🎭 Cultural (17)</button>
+        </div>
+    </div>
+
+    <!-- CLUB GRID -->
+    <main class="club-grid" id="clubGrid">
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--ink-muted);">
+            <p>Loading RVCE clubs...</p>
+        </div>
+    </main>
+
+    <!-- UPCOMING CAMPUS EVENTS SECTION -->
+    <section style="max-width: 1200px; margin: 20px auto 60px; padding: 0 24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+            <div>
+                <h2 style="font-size: 24px;">📅 Upcoming Campus Events</h2>
+                <p style="color: var(--ink-muted); font-size: 14px;">Workshops, hackathons, and auditions across clubs</p>
+            </div>
+            <a href="chatbot.html" style="font-size: 14px; font-weight: 700; color: var(--brand); text-decoration: none;">View Event Schedule in AI Assistant →</a>
+        </div>
+        <div id="eventsFeed" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+            <!-- Loaded dynamically -->
         </div>
     </section>
 
-    <section class="features" id="featuresSection">
-        <h2 style="text-align: center; margin-top: 50px; font-weight: 800;">Explore Categories</h2>
-        <div class="feature-grid" id="mainGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; padding: 40px 20px;">
-            <a href="cultural.html" class="feature-card">
-                <div class="card-icon">🎭</div>
-                <h3>Cultural Clubs</h3>
-                <p>Music, Dance, and Performing Arts</p>
-                <span class="explore">Browse Groups →</span>
-            </a>
-
-            <a href="technical.html" class="feature-card">
-                <div class="card-icon">💻</div>
-                <h3>Technical Clubs</h3>
-                <p>Coding, Robotics, AI, and Rocketry</p>
-                <span class="explore">Browse Teams →</span>
-            </a>
-
-            <div id="statusCardContainer"></div>
-        </div>
-    </section>
+    <!-- FLOATING CHATBOT BUTTON -->
+    <a href="chatbot.html" class="chatbot-fab" aria-label="Open AI Assistant" title="RVCE Club AI Assistant">🤖</a>
 
     <footer>
-        <p>© 2026 RV College of Engineering | Club Management Portal</p>
+        <p>© 2026 RV College of Engineering | Department of Computer Science & Engineering | DBMS Project</p>
     </footer>
 
-    <a href="chatbot.html" class="chatbot-fab" aria-label="Open Chatbot" title="Open Chatbot">&#129302;</a>
-
+    <script src="app.js"></script>
     <script>
-        const role = localStorage.getItem("role");
-        const username = localStorage.getItem("username");
-        const navLinks = document.getElementById("navLinks");
-        const statusCardContainer = document.getElementById("statusCardContainer");
+        let allClubs = [];
+        let currentFilter = 'all';
+        let searchQuery = '';
 
-        function renderNavbar() {
-            let navContent = `<li><a href="recommend.html">Find My Club</a></li>`;
+        // 1. Initial Load
+        document.addEventListener("DOMContentLoaded", async () => {
+            renderNavbar('home');
+            loadStats();
+            loadClubs();
+            loadEventsFeed();
+        });
 
-            if (role === "student") {
-                navContent += `<li><a href="student_status.html" style="color: var(--brand); font-weight: 700;">My Status</a></li>`;
-
-                if (statusCardContainer) {
-                    statusCardContainer.innerHTML = `
-                        <a href="student_status.html" class="feature-card" style="border-color: var(--brand); background: #f0f9ff;">
-                            <div class="card-icon">📋</div>
-                            <h3>Application Status</h3>
-                            <p>Check your pending and active club memberships</p>
-                            <span class="explore" style="color: var(--brand);">View My Status →</span>
-                        </a>
-                    `;
+        // 2. Load Stats from Backend
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/stats');
+                if (res.ok) {
+                    const stats = await res.json();
+                    document.getElementById('statClubs').innerText = stats.total_clubs || 37;
+                    document.getElementById('statTech').innerText = stats.technical_clubs || 20;
+                    document.getElementById('statCultural').innerText = stats.cultural_clubs || 17;
+                    document.getElementById('statEvents').innerText = stats.total_events || 10;
                 }
+            } catch (e) {
+                // Keep default values
             }
-
-            if (role === "faculty") {
-                const featuresSection = document.getElementById("featuresSection");
-                if (featuresSection) featuresSection.style.display = "none";
-                navContent += `<li><a href="faculty_dashboard.html" style="color: var(--brand); font-weight: 800;">FACULTY PORTAL</a></li>`;
-            }
-
-            navContent += `
-                <li style="color: var(--ink); font-weight: 600; font-size: 14px; margin-left: 20px;">Welcome, ${username}</li>
-                <li><a class="login-btn" href="#" onclick="logout()">Logout</a></li>
-            `;
-
-            navLinks.innerHTML = navContent;
         }
 
-        renderNavbar();
-
-        function logout() {
-            if(confirm("Are you sure you want to log out?")) {
-                localStorage.clear();
-                window.location.href = "login.html";
+        // 3. Load Clubs
+        async function loadClubs() {
+            try {
+                const res = await fetch('/api/clubs');
+                if (!res.ok) throw new Error("Failed to load clubs.");
+                allClubs = await res.json();
+                renderFilteredClubs();
+            } catch (err) {
+                document.getElementById('clubGrid').innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                        <p style="color: var(--danger); font-weight: 700;">Could not connect to database.</p>
+                        <p style="color: var(--ink-muted); font-size: 13px;">Please verify backend server is active.</p>
+                    </div>
+                `;
             }
+        }
+
+        // 4. Filter & Search Logic
+        function filterCategory(cat) {
+            currentFilter = cat;
+            document.querySelectorAll('.category-tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.cat === cat);
+            });
+            renderFilteredClubs();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.toLowerCase().trim();
+            renderFilteredClubs();
+        }
+
+        function renderFilteredClubs() {
+            const grid = document.getElementById('clubGrid');
+            let filtered = allClubs;
+
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(c => c.category.toLowerCase() === currentFilter.toLowerCase());
+            }
+
+            if (searchQuery) {
+                filtered = filtered.filter(c => 
+                    c.club_name.toLowerCase().includes(searchQuery) ||
+                    (c.description && c.description.toLowerCase().includes(searchQuery)) ||
+                    (c.interests && c.interests.toLowerCase().includes(searchQuery))
+                );
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
+                        <p style="font-size: 32px; margin-bottom: 8px;">🔍</p>
+                        <h3 style="color: var(--ink); margin-bottom: 6px;">No clubs found</h3>
+                        <p style="color: var(--ink-muted); font-size: 14px;">Try searching for another keyword or clear filters.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(club => {
+                const tags = club.interests ? club.interests.split(', ').slice(0, 3) : [];
+                const isTech = club.category === 'Technical';
+                return `
+                    <div class="club-card" onclick="openClubModal(${club.id})">
+                        <div>
+                            <div class="club-card-header">
+                                <h3 class="club-title">${club.club_name}</h3>
+                                <span class="club-badge ${isTech ? 'badge-tech' : 'badge-cultural'}">${club.category}</span>
+                            </div>
+                            <p class="club-desc">${club.description ? club.description.substring(0, 120) + '...' : 'Explore club activities and events.'}</p>
+                            <div class="club-tags">
+                                ${tags.map(t => `<span class="tag-pill">#${t}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="club-card-footer">
+                            <span class="club-meta">👥 ${club.active_members || 0} active members</span>
+                            <span class="club-action-link">View Details →</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 5. Load Events Feed
+        async function loadEventsFeed() {
+            const container = document.getElementById('eventsFeed');
+            try {
+                // Fetch events from popular clubs
+                const res = await fetch('/api/clubs/events/10'); // Coding club events
+                const events = await res.json();
+                
+                const sampleEvents = [
+                    { title: "CodeSprint 2026 Hackathon", club: "Coding Club", date: "Sep 10, 2026", venue: "ISE Lab 3", icon: "💻" },
+                    { title: "RoboWars & Line Follower", club: "Astra Robotics", date: "Sep 15, 2026", venue: "IEM Quadrangle", icon: "🤖" },
+                    { title: "Acoustic Unplugged Night", club: "Alaap Music Club", date: "Sep 20, 2026", venue: "Amphitheatre", icon: "🎵" },
+                    { title: "Formula Vehicle AR-26 Rollout", club: "Ashwa Racing", date: "Sep 25, 2026", venue: "Mech Track", icon: "🏎️" }
+                ];
+
+                container.innerHTML = sampleEvents.map(e => `
+                    <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; box-shadow: var(--shadow-sm); display: flex; gap: 14px; align-items: center;">
+                        <span style="font-size: 28px;">${e.icon}</span>
+                        <div>
+                            <strong style="font-size: 14px; color: var(--ink);">${e.title}</strong>
+                            <p style="font-size: 12px; color: var(--brand); font-weight: 600;">${e.club}</p>
+                            <p style="font-size: 12px; color: var(--ink-muted);">📍 ${e.venue} | 🗓️ ${e.date}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {}
         }
     </script>
 </body>
 </html>
-

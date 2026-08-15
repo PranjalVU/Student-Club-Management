@@ -2,445 +2,432 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Faculty Advisor Portal | RVCE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Advisor Portal | RVCE Clubs</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { background-color: var(--bg); font-family: 'Inter', sans-serif; }
-        .admin-container { max-width: 900px; margin: 40px auto; background: var(--card); padding: 40px; border-radius: 24px; box-shadow: var(--shadow-1); border: 1px solid rgba(15,23,42,0.06); }
-        .mode-toggle { display: flex; background: #f1f5f9; padding: 5px; border-radius: 12px; margin-bottom: 30px; gap: 5px; }
-        .toggle-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; color: #64748b; background: transparent; transition: 0.3s; }
-        .toggle-btn.active { background: white; color: var(--brand); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .full-width { grid-column: 1 / -1; }
-        .section-title { grid-column: 1 / -1; font-size: 18px; font-weight: 700; color: var(--brand); border-bottom: 2px solid #eee; padding-bottom: 10px; margin: 20px 0 10px; }
-        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; background: #f8fafc; font-size: 14px; box-sizing: border-box; }
-        .save-btn { width: 100%; background: var(--brand); color: white; border: none; padding: 15px; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 20px; }
-        .list-item { background: #f8fafc; padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border: 1px solid #edf2f7; }
-        .selection-box { margin-bottom: 30px; padding: 20px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 16px; }
+        .portal-container {
+            max-width: 1000px;
+            margin: 40px auto 80px;
+            padding: 0 24px;
+        }
+        .club-selector-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        .portal-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .portal-stat-pill {
+            background: white;
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        .portal-nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: var(--bg-subtle);
+            padding: 6px;
+            border-radius: var(--radius-md);
+        }
+        .portal-tab-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--ink-muted);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .portal-tab-btn.active {
+            background: white;
+            color: var(--brand);
+            box-shadow: var(--shadow-sm);
+        }
+        .table-item-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+        .table-item-card:hover {
+            box-shadow: var(--shadow-md);
+        }
     </style>
 </head>
 <body>
-    <div class="admin-container">
+    <div id="mainNavbar"></div>
+
+    <div class="portal-container">
         <div style="text-align: center; margin-bottom: 30px;">
-            <h1>🛡️ Faculty Advisor Portal</h1>
-            <p>Authorized access to manage club lifecycle and student memberships</p>
+            <span class="club-badge badge-cultural" style="font-size: 12px; padding: 6px 14px;">🛡️ Faculty Advisory & Club Moderation</span>
+            <h1 style="font-size: 34px; margin: 10px 0 6px;">Faculty Advisor Dashboard</h1>
+            <p style="color: var(--ink-muted); max-width: 550px; margin: 0 auto;">Manage student membership applications, schedule campus workshops, and update milestones.</p>
         </div>
 
-        <div class="selection-box">
-            <label style="font-weight: 700; color: var(--brand); display: block; margin-bottom: 8px;">Select Club to Manage:</label>
-            <select id="clubSelector" onchange="handleClubSwitch()" style="border: 2px solid var(--brand); font-weight: 700;">
-                <option value="">-- Choose a Club --</option>
+        <!-- CLUB SELECTOR -->
+        <div class="club-selector-card">
+            <label class="form-label" style="font-size: 14px; color: var(--ink);">Select Club Under Your Advisory:</label>
+            <select id="facultyClubSelector" class="form-control" onchange="onClubChange()" style="font-weight: 700; font-size: 15px;">
+                <option value="">-- Choose a Club to Manage --</option>
             </select>
         </div>
 
-        <div class="mode-toggle">
-            <button class="toggle-btn active" id="btnAchieve" onclick="switchTab('achieve')">Club Profile</button>
-            <button class="toggle-btn" id="btnEvent" onclick="switchTab('event')">Schedule Events</button>
-            <button class="toggle-btn" id="btnMember" onclick="switchTab('member')">Join Requests</button>
-        </div>
-
-        <div id="achieveTab" class="tab-content">
-            <div class="form-grid">
-                <div class="section-title">🏆 Update Club Achievements</div>
-                <textarea id="achievements" class="full-width" rows="6" placeholder="• New Achievement..."></textarea>
-                <div class="form-group"><input type="text" id="achTitle" placeholder="Achievement Title"></div>
-                <div class="form-group"><input type="text" id="achYear" placeholder="Year"></div>
+        <!-- SUMMARY STATS -->
+        <div class="portal-stats-grid" id="clubStatsGrid" style="display: none;">
+            <div class="portal-stat-pill">
+                <div style="font-size: 26px; font-weight: 800; color: var(--warning-dark);" id="statPendingCount">0</div>
+                <div style="font-size: 12px; font-weight: 700; color: var(--ink-muted); text-transform: uppercase;">Pending Requests</div>
             </div>
-            <button class="save-btn" style="background: #0ea5e9;" onclick="addAchievementLine()">Add To List</button>
-            <button class="save-btn" onclick="saveAchievements()">Save All Achievements</button>
-        </div>
-
-        <div id="eventTab" class="tab-content" style="display:none;">
-            <div class="form-grid">
-                <div class="section-title">📅 Post New Event</div>
-                <input type="text" id="evName" class="full-width" placeholder="Event Name">
-                <input type="date" id="evDate">
-                <input type="text" id="evVenue" placeholder="Venue">
-                <textarea id="evDesc" class="full-width" rows="3" placeholder="Description"></textarea>
+            <div class="portal-stat-pill">
+                <div style="font-size: 26px; font-weight: 800; color: var(--success);" id="statActiveCount">0</div>
+                <div style="font-size: 12px; font-weight: 700; color: var(--ink-muted); text-transform: uppercase;">Active Members</div>
             </div>
-            <button class="save-btn" style="background:#f97316" onclick="saveEvent()">Schedule & Notify</button>
-            <div class="section-title" style="margin-top: 30px;">📋 Scheduled Events</div>
-            <div id="postedEventsList">Select club...</div>
+            <div class="portal-stat-pill">
+                <div style="font-size: 26px; font-weight: 800; color: var(--brand);" id="statEventsCount">0</div>
+                <div style="font-size: 12px; font-weight: 700; color: var(--ink-muted); text-transform: uppercase;">Events Scheduled</div>
+            </div>
         </div>
 
-        <div id="memberTab" class="tab-content" style="display:none;">
-            <div class="section-title">👥 Pending Applications</div>
-            <div id="requestList">Select club...</div>
-            <div class="section-title" style="margin-top: 30px;">✅ Active Members</div>
-            <div id="activeMembersList">Select club...</div>
+        <!-- SUB NAVIGATION TABS -->
+        <div class="portal-nav-tabs">
+            <button class="portal-tab-btn active" onclick="switchFacultyTab('requests')">👥 Pending Applications</button>
+            <button class="portal-tab-btn" onclick="switchFacultyTab('members')">✅ Active Members</button>
+            <button class="portal-tab-btn" onclick="switchFacultyTab('events')">📅 Event Manager</button>
+            <button class="portal-tab-btn" onclick="switchFacultyTab('achievements')">🏆 Achievements</button>
+        </div>
+
+        <!-- TAB 1: PENDING REQUESTS -->
+        <div id="tabRequests" class="tab-pane">
+            <h3 style="font-size: 18px; margin-bottom: 14px;">Review Student Join Applications</h3>
+            <div id="pendingList">
+                <p style="color:var(--ink-muted); text-align:center; padding:30px;">Select a club above to load applications.</p>
+            </div>
+        </div>
+
+        <!-- TAB 2: ACTIVE MEMBERS -->
+        <div id="tabMembers" class="tab-pane" style="display: none;">
+            <h3 style="font-size: 18px; margin-bottom: 14px;">Enrolled Club Members</h3>
+            <div id="activeList">
+                <p style="color:var(--ink-muted); text-align:center; padding:30px;">Select a club above to view active members.</p>
+            </div>
+        </div>
+
+        <!-- TAB 3: EVENT MANAGER -->
+        <div id="tabEvents" class="tab-pane" style="display: none;">
+            <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm);">
+                <h3 style="font-size: 18px; margin-bottom: 16px;">Schedule New Event / Workshop</h3>
+                <form onsubmit="handleScheduleEvent(event)">
+                    <div class="form-group">
+                        <label class="form-label">Event Title *</label>
+                        <input type="text" id="eventTitle" class="form-control" placeholder="e.g. Autonomous Drone Flight Workshop" required>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                        <div class="form-group">
+                            <label class="form-label">Event Date *</label>
+                            <input type="date" id="eventDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Venue *</label>
+                            <input type="text" id="eventVenue" class="form-control" placeholder="e.g. Mech Lab 2 or Amphitheatre" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Brief Description</label>
+                        <textarea id="eventDesc" class="form-control" rows="2" placeholder="What will students learn in this workshop?"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Schedule & Publish Event 🚀</button>
+                </form>
+            </div>
+
+            <h3 style="font-size: 18px; margin-bottom: 14px;">Currently Scheduled Events</h3>
+            <div id="eventsList"></div>
+        </div>
+
+        <!-- TAB 4: ACHIEVEMENTS -->
+        <div id="tabAchievements" class="tab-pane" style="display: none;">
+            <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm);">
+                <h3 style="font-size: 18px; margin-bottom: 10px;">Update Club Honors & Milestones</h3>
+                <p style="color: var(--ink-muted); font-size: 13px; margin-bottom: 16px;">Enter each achievement on a new line. You can use bullet points.</p>
+                <textarea id="achievementsText" class="form-control" rows="6" placeholder="• 1st Place at National Techfest&#10;• Winner of Smart India Hackathon"></textarea>
+                <div style="margin-top: 16px;">
+                    <button class="btn btn-primary btn-sm" onclick="saveAchievements()">Save Achievements to Database</button>
+                </div>
+            </div>
         </div>
     </div>
 
-   <script>
-    // Use relative API base so it works after deployment
-    const API_BASE = "";
+    <!-- FLOATING CHATBOT BUTTON -->
+    <a href="chatbot.html" class="chatbot-fab" aria-label="Open AI Assistant" title="RVCE Club AI Assistant">🤖</a>
 
-    const demoClubs = [
-        { id: 1, club_name: "Accelerate", category: "Technical", description: "Innovation club focused on hackathons, bootcamps, and rapid prototyping." },
-        { id: 2, club_name: "ACM RVCE", category: "Technical", description: "Official student body of the Association for Computing Machinery (ACM)." },
-        { id: 3, club_name: "Alaap", category: "Cultural", description: "The official music club of RVCE fostering musical talent across all genres." },
-        { id: 4, club_name: "Anoraniya", category: "Technical", description: "Quantum Technology Club exploring quantum mechanics and advanced computing." },
-        { id: 5, club_name: "Ashwa Racing", category: "Technical", description: "Formula Student team focusing on motorsports innovation and engineering excellence." },
-        { id: 6, club_name: "Astra Robotics", category: "Technical", description: "Robotics research club advancing autonomous systems and AI integration." },
-        { id: 7, club_name: "Bookworm club", category: "Cultural", description: "Clubs for book lovers" },
-        { id: 8, club_name: "CARV English", category: "Cultural", description: "Premier English theatrical troupe fostering communication skills and self-expression." },
-        { id: 9, club_name: "CARV Hindi", category: "Cultural", description: "Hindi Drama Club of RVCE dedicated to social awareness and creative storytelling through theatre." },
-        { id: 10, club_name: "Coding Club", category: "Technical", description: "Promoting campus coding culture, competitive programming, and web development." },
-        { id: 11, club_name: "CubeX", category: "Cultural", description: "Student club dedicated to the art and sport of Speedcubing and Rubik's Cube enthusiasts." },
-        { id: 12, club_name: "DebSoc", category: "Cultural", description: "Debate Society focusing on oratory, critical thinking, and intellectual exchanges." },
-        { id: 13, club_name: "Dhruva", category: "Technical", description: "The official Astrophysics club of RVCE exploring the wonders of the universe." },
-        { id: 14, club_name: "E-Cell", category: "Cultural", description: "Student-driven hub igniting entrepreneurial passion and leadership on campus." },
-        { id: 15, club_name: "Evoke", category: "Cultural", description: "Official fashion club celebrating innovation, individuality, and style on the ramp." },
-        { id: 16, club_name: "F/6.3 Photography", category: "Cultural", description: "Photography community dedicated to capturing moments and telling stories through the lens." },
-        { id: 17, club_name: "Footprints", category: "Cultural", description: "Premier dance club of RVCE with specialized Western, Classical, and Eastern teams." },
-        { id: 19, club_name: "Frequency Club", category: "Technical", description: "Technical innovation hub fostering creativity and cross-domain engineering." },
-        { id: 20, club_name: "GDG RVCE", category: "Technical", description: "Google Developer Groups on Campus focusing on modern software frameworks." },
-        { id: 21, club_name: "Ham Club", category: "Technical", description: "Amateur radio club exploring communication domains and wireless technologies." },
-        { id: 23, club_name: "Kannada CARV", category: "Cultural", description: "Official Kannada theatre club specializing in Center Stage Play, Mad Ads, and Street Play." },
-        { id: 24, club_name: "Project Garuda", category: "Technical", description: "The Super Mileage Club of RVCE building ultra-fuel-efficient vehicles." },
-        { id: 25, club_name: "Project Jatayu", category: "Technical", description: "Student autonomous UAV (drone) team focused on aerial surveillance and automation." },
-        { id: 26, club_name: "RAAG", category: "Cultural", description: "Youth and cultural club organizing Ethnic Day, DJ Nights, and campus spirit events." },
-        { id: 27, club_name: "Rotaract Club", category: "Cultural", description: "Community service and leadership development club affiliated with Rotary International." },
-        { id: 28, club_name: "RV QuizCorp", category: "Cultural", description: "Official quizzing club of RVCE fostering curiosity and intellectual engagement." },
-        { id: 29, club_name: "Sattva", category: "Cultural", description: "Art community for painting, sketching, and creative expression at RVCE." },
-        { id: 30, club_name: "SPARK", category: "Technical", description: "IUCEE Student Chapter dedicated to knowledge sharing and engineering education." },
-        { id: 31, club_name: "Studio Zero", category: "Cultural", description: "Filmmaking club of RVCE for short films, skits, and cinematic event coverage." },
-        { id: 32, club_name: "Team Antariksh", category: "Technical", description: "Student space technology club working on satellite and rocket systems." },
-        { id: 33, club_name: "Team Chimera", category: "Technical", description: "Electric formula student racing team focused on sustainable mobility." },
-        { id: 34, club_name: "Team Chitrak", category: "Technical", description: "Electric motorcycle design and fabrication team pushing the limits of EV tech." },
-        { id: 35, club_name: "Team Helios Racing", category: "Technical", description: "Off-road motorsports engineering team building rugged All-Terrain Vehicles (ATVs)." },
-        { id: 36, club_name: "Team KRUSHI", category: "Technical", description: "Agricultural innovation team creating technology-driven solutions for farmers." },
-        { id: 37, club_name: "TEDxRVCE", category: "Cultural", description: "Independently organized TED event at RVCE focused on ideas that inspire and ignite change." },
-        { id: 38, club_name: "Vyoma", category: "Technical", description: "Aero-design team and NASA Systems Engineering Award winner specializing in UAVs." },
-        { id: 39, club_name: "Women in Cloud", category: "Technical", description: "Socio-technical team empowering women in tech through cloud computing workshops." },
-        { id: 51, club_name: "Movie Club", category: "Cultural", description: "Shows movies" },
-        { id: 52, club_name: "Mechatronics Club", category: "Technical", description: "Mechatronics club" },
-        { id: 53, club_name: "Comickun", category: "Cultural", description: "Comic fans gang" },
-        { id: 54, club_name: "Dance Club", category: "Technical", description: "hellooo" }
-    ];
+    <footer>
+        <p>© 2026 RV College of Engineering | Faculty Advisory Board</p>
+    </footer>
 
-    let clubsCache = [];
+    <script src="app.js"></script>
+    <script>
+        let currentClubId = null;
 
-    // 1. POPULATE DROPDOWN (Fixed to prevent localhost:undefined)
-    async function populateClubs() {
-        const selector = document.getElementById('clubSelector');
-        selector.innerHTML = '<option value="">-- Choose a Club --</option>';
+        document.addEventListener("DOMContentLoaded", () => {
+            renderNavbar('faculty');
+            populateClubsDropdown();
+        });
 
-        const categories = ['Technical', 'Cultural'];
-        let loadedAny = false;
-        for (let cat of categories) {
+        async function populateClubsDropdown() {
+            const selector = document.getElementById("facultyClubSelector");
             try {
-                // Using absolute URL with API_BASE to avoid pathing errors
-                const res = await fetch(`${API_BASE}/api/clubs/category/${cat}`);
-                
-                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-                
+                const res = await fetch("/api/clubs");
                 const clubs = await res.json();
-                
-                // Ensure 'clubs' is an array before processing
-                if (Array.isArray(clubs)) {
-                    clubs.forEach(club => {
-                        clubsCache.push(club);
-                        const opt = document.createElement('option');
-                        // Use the correct Primary Key from your Internal Schema
-                        opt.value = club.id; 
-                        opt.textContent = `${club.club_name} (${cat})`;
-                        selector.appendChild(opt);
-                    });
-                    if (clubs.length > 0) loadedAny = true;
+                selector.innerHTML = '<option value="">-- Choose a Club to Manage --</option>' +
+                    clubs.map(c => `<option value="${c.id}">${c.club_name} (${c.category})</option>`).join('');
+
+                // Auto select first club for convenience
+                if (clubs.length > 0) {
+                    selector.value = clubs[0].id;
+                    onClubChange();
                 }
             } catch (err) {
-                console.error(`Failed to load ${cat} clubs:`, err);
+                showToast("Failed to load clubs list.", "error");
             }
         }
 
-        if (!loadedAny) {
-            demoClubs.forEach(club => {
-                const opt = document.createElement('option');
-                opt.value = club.id;
-                opt.textContent = `${club.club_name} (${club.category})`;
-                selector.appendChild(opt);
-            });
-        }
-    }
+        function onClubChange() {
+            currentClubId = document.getElementById("facultyClubSelector").value;
+            if (!currentClubId) {
+                document.getElementById("clubStatsGrid").style.display = "none";
+                return;
+            }
 
-    function handleClubSwitch() {
-        const selector = document.getElementById('clubSelector');
-        const clubId = selector.value;
-
-        document.getElementById('requestList').textContent = clubId ? 'Loading requests...' : 'Select club...';
-        document.getElementById('postedEventsList').textContent = clubId ? 'Loading events...' : 'Select club...';
-        document.getElementById('activeMembersList').textContent = clubId ? 'Loading members...' : 'Select club...';
-
-        if (clubId) {
+            document.getElementById("clubStatsGrid").style.display = "grid";
+            loadPendingApplications();
+            loadActiveMembers();
+            loadEvents();
             loadAchievements();
-            loadRequests();
-            loadPostedEvents();
-            loadActiveMembers();
-        }
-    }
-
-    // 2. TAB SWITCHING (Standardized logic)
-    function switchTab(tab) {
-        document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
-        document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
-        
-        const targetTab = document.getElementById(tab + 'Tab');
-        const targetBtn = document.getElementById('btn' + tab.charAt(0).toUpperCase() + tab.slice(1));
-        
-        if (targetTab) targetTab.style.display = 'block';
-        if (targetBtn) targetBtn.classList.add('active');
-        
-        if(tab === 'member') loadRequests();
-        if(tab === 'event') loadPostedEvents();
-        if(tab === 'member') loadActiveMembers();
-    }
-
-    function addAchievementLine() {
-        const title = document.getElementById('achTitle').value.trim();
-        const year = document.getElementById('achYear').value.trim();
-        const box = document.getElementById('achievements');
-
-        if (!title && !year) return alert("Please enter a title or year.");
-
-        const line = [title, year].filter(Boolean).join(" - ");
-        const current = box.value.trim();
-        box.value = current ? `${current}\n• ${line}` : `• ${line}`;
-
-        document.getElementById('achTitle').value = '';
-        document.getElementById('achYear').value = '';
-    }
-
-    async function loadAchievements() {
-        const clubId = document.getElementById('clubSelector').value;
-        const box = document.getElementById('achievements');
-        if (!clubId) {
-            box.value = '';
-            return;
         }
 
-        try {
-            const res = await fetch(`${API_BASE}/api/clubs/achievements/${clubId}`);
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Failed to fetch achievements.");
-            box.value = (data.achievement_text || "").trim();
-        } catch (err) {
-            box.value = '';
-            console.error(err);
-        }
-    }
-
-    // 6. SAVE ACHIEVEMENTS (Fixed JSON handling)
-    async function saveAchievements() {
-        const selector = document.getElementById('clubSelector');
-        const clubId = selector.value;
-        
-        if(!clubId) return alert("Please select a club first!");
-
-        const data = {
-            club_id: clubId,
-            achievement_text: document.getElementById('achievements').value.trim()
-        };
-
-        try {
-            const res = await fetch(`${API_BASE}/api/clubs/achievements`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(data)
+        function switchFacultyTab(tab) {
+            document.querySelectorAll(".portal-tab-btn").forEach((btn, idx) => {
+                const tabs = ['requests', 'members', 'events', 'achievements'];
+                btn.classList.toggle('active', tabs[idx] === tab);
             });
 
-            // Handle non-JSON responses to stop "Unexpected token <" error
-            const contentType = res.headers.get("content-type");
-            if (!contentType || !contentType.includes("application/json")) {
-                throw new Error("Server returned HTML instead of JSON. Check backend routes.");
+            document.getElementById("tabRequests").style.display = tab === 'requests' ? 'block' : 'none';
+            document.getElementById("tabMembers").style.display = tab === 'members' ? 'block' : 'none';
+            document.getElementById("tabEvents").style.display = tab === 'events' ? 'block' : 'none';
+            document.getElementById("tabAchievements").style.display = tab === 'achievements' ? 'block' : 'none';
+        }
+
+        async function loadPendingApplications() {
+            if (!currentClubId) return;
+            const container = document.getElementById("pendingList");
+            try {
+                const res = await fetch(`/api/memberships/pending/${currentClubId}`);
+                const data = await res.json();
+                document.getElementById("statPendingCount").innerText = data.length || 0;
+
+                if (data.length === 0) {
+                    container.innerHTML = `<div style="background:white; padding:30px; border-radius:var(--radius-md); text-align:center; border:1px solid var(--border); color:var(--ink-muted);">No pending applications for this club.</div>`;
+                    return;
+                }
+
+                container.innerHTML = data.map(req => `
+                    <div class="table-item-card" style="border-left: 4px solid var(--warning);">
+                        <div>
+                            <strong style="font-size: 16px; color: var(--ink);">👤 ${req.username}</strong>
+                            <p style="font-size: 13px; color: var(--ink-muted); margin: 2px 0;">
+                                📧 ${req.email} | 📞 ${req.phone}
+                            </p>
+                            <span style="font-size: 12px; color: var(--ink-light);">Applied: ${new Date(req.joined_date).toLocaleDateString()}</span>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn btn-sm" style="background:#10b981; color:white;" onclick="updateApplicationStatus(${req.membership_id}, 'Active')">Approve ✓</button>
+                            <button class="btn btn-sm" style="background:#ef4444; color:white;" onclick="updateApplicationStatus(${req.membership_id}, 'Rejected')">Decline ✗</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = `<p style="color:var(--danger);">Error loading requests.</p>`;
             }
-
-            const result = await res.json();
-            if (!res.ok) throw new Error(result.error || "Update failed");
-            alert("✅ " + result.message);
-        } catch (err) {
-            alert("Error: " + err.message);
-        }
-    }
-
-    async function saveEvent() {
-        const clubId = document.getElementById('clubSelector').value;
-        if (!clubId) return alert("Please select a club first!");
-
-        const event_name = document.getElementById('evName').value.trim();
-        const event_date = document.getElementById('evDate').value;
-        const venue = document.getElementById('evVenue').value.trim();
-        const description = document.getElementById('evDesc').value.trim();
-
-        if (!event_name || !event_date) {
-            return alert("Event name and date are required.");
         }
 
-        try {
-            const res = await fetch(`${API_BASE}/api/clubs/events/add`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ club_id: clubId, event_name, event_date, venue, description })
-            });
+        async function loadActiveMembers() {
+            if (!currentClubId) return;
+            const container = document.getElementById("activeList");
+            try {
+                const res = await fetch(`/api/memberships/active/${currentClubId}`);
+                const data = await res.json();
+                document.getElementById("statActiveCount").innerText = data.length || 0;
 
-            const result = await res.json();
-            if (!res.ok) throw new Error(result.error || "Failed to schedule event.");
+                if (data.length === 0) {
+                    container.innerHTML = `<div style="background:white; padding:30px; border-radius:var(--radius-md); text-align:center; border:1px solid var(--border); color:var(--ink-muted);">No active members currently enrolled.</div>`;
+                    return;
+                }
 
-            alert("✅ " + result.message);
-            document.getElementById('evName').value = '';
-            document.getElementById('evDate').value = '';
-            document.getElementById('evVenue').value = '';
-            document.getElementById('evDesc').value = '';
-
-            loadPostedEvents();
-        } catch (err) {
-            alert("Error: " + err.message);
-        }
-    }
-
-    async function loadPostedEvents() {
-        const clubId = document.getElementById('clubSelector').value;
-        const list = document.getElementById('postedEventsList');
-        if (!clubId) {
-            list.textContent = 'Select club...';
-            return;
+                container.innerHTML = data.map(m => `
+                    <div class="table-item-card" style="border-left: 4px solid var(--success);">
+                        <div>
+                            <strong style="font-size: 15px; color: var(--ink);">👤 ${m.username}</strong>
+                            <p style="font-size: 13px; color: var(--ink-muted); margin: 2px 0;">
+                                📧 ${m.email} | 📞 ${m.phone}
+                            </p>
+                            <span style="font-size: 12px; color: var(--ink-light);">Member Since: ${new Date(m.joined_date).toLocaleDateString()}</span>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" style="color:var(--danger); border-color:#fca5a5;" onclick="removeMember(${m.membership_id})">Remove Member</button>
+                    </div>
+                `).join('');
+            } catch (err) {}
         }
 
-        try {
-            const res = await fetch(`${API_BASE}/api/clubs/events/${clubId}`);
-            const events = await res.json();
-            if (!res.ok) throw new Error(events.error || "Failed to fetch events.");
-
-            if (!Array.isArray(events) || events.length === 0) {
-                list.textContent = 'No events scheduled yet.';
-                return;
+        async function updateApplicationStatus(membershipId, status) {
+            try {
+                const res = await fetch('/api/memberships/update-status', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ membership_id: membershipId, new_status: status })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message || "Status updated!", "success");
+                    loadPendingApplications();
+                    loadActiveMembers();
+                } else {
+                    showToast(data.error || "Update failed", "error");
+                }
+            } catch (err) {
+                showToast("Connection error", "error");
             }
+        }
 
-            list.innerHTML = events.map(e => `
-                <div class="list-item">
-                    <div>
-                        <strong>${e.event_name}</strong><br>
-                        <small>📍 ${e.venue || 'TBA'} | 🗓️ ${new Date(e.event_date).toLocaleDateString()}</small>
+        async function removeMember(membershipId) {
+            if (!confirm("Are you sure you want to remove this student from the club?")) return;
+            try {
+                const res = await fetch(`/api/memberships/remove/${membershipId}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast("Member removed.", "info");
+                    loadActiveMembers();
+                }
+            } catch (err) {}
+        }
+
+        async function loadEvents() {
+            if (!currentClubId) return;
+            const container = document.getElementById("eventsList");
+            try {
+                const res = await fetch(`/api/clubs/events/${currentClubId}`);
+                const data = await res.json();
+                document.getElementById("statEventsCount").innerText = data.length || 0;
+
+                if (data.length === 0) {
+                    container.innerHTML = `<div style="background:white; padding:30px; border-radius:var(--radius-md); text-align:center; border:1px solid var(--border); color:var(--ink-muted);">No events scheduled yet. Use the form above to add one!</div>`;
+                    return;
+                }
+
+                container.innerHTML = data.map(e => `
+                    <div class="table-item-card" style="border-left: 4px solid var(--brand);">
+                        <div>
+                            <strong style="font-size: 15px; color: var(--ink);">${e.event_name}</strong>
+                            <p style="font-size: 13px; color: var(--ink-muted); margin: 2px 0;">
+                                📍 ${e.venue} | 🗓️ ${new Date(e.event_date).toLocaleDateString()}
+                            </p>
+                            ${e.description ? `<p style="font-size: 13px; color: var(--ink-2);">${e.description}</p>` : ''}
+                        </div>
+                        <button class="btn btn-secondary btn-sm" style="color:var(--danger); border-color:#fca5a5;" onclick="deleteEvent(${e.event_id})">Delete Event</button>
                     </div>
-                </div>
-            `).join('');
-        } catch (err) {
-            list.textContent = 'Failed to load events.';
-            console.error(err);
-        }
-    }
-
-    async function loadRequests() {
-        const clubId = document.getElementById('clubSelector').value;
-        const list = document.getElementById('requestList');
-        if (!clubId) {
-            list.textContent = 'Select club...';
-            return;
+                `).join('');
+            } catch (err) {}
         }
 
-        try {
-            const res = await fetch(`${API_BASE}/api/memberships/pending/${clubId}`);
-            const requests = await res.json();
-            if (!res.ok) throw new Error(requests.error || "Failed to fetch requests.");
+        async function handleScheduleEvent(event) {
+            event.preventDefault();
+            if (!currentClubId) return showToast("Select a club first", "warning");
 
-            if (!Array.isArray(requests) || requests.length === 0) {
-                list.textContent = 'No pending applications.';
-                return;
+            const event_name = document.getElementById("eventTitle").value.trim();
+            const event_date = document.getElementById("eventDate").value;
+            const venue = document.getElementById("eventVenue").value.trim();
+            const description = document.getElementById("eventDesc").value.trim();
+
+            try {
+                const res = await fetch("/api/clubs/events/add", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ club_id: currentClubId, event_name, event_date, venue, description })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast("Event published successfully!", "success");
+                    document.getElementById("eventTitle").value = "";
+                    document.getElementById("eventDate").value = "";
+                    document.getElementById("eventVenue").value = "";
+                    document.getElementById("eventDesc").value = "";
+                    loadEvents();
+                } else {
+                    showToast(data.error || "Failed to schedule event.", "error");
+                }
+            } catch (err) {
+                showToast("Server error.", "error");
             }
-
-            list.innerHTML = requests.map(r => `
-                <div class="list-item">
-                    <div>
-                        <strong>${r.username}</strong><br>
-                        <small>Applied: ${r.joined_date ? new Date(r.joined_date).toLocaleDateString() : 'N/A'}</small>
-                    </div>
-                    <div style="display:flex; gap:8px;">
-                        <button class="save-btn" style="margin:0; padding:8px 12px; background:#22c55e;" onclick="updateMembershipStatus(${r.membership_id}, 'Active')">Approve</button>
-                        <button class="save-btn" style="margin:0; padding:8px 12px; background:#ef4444;" onclick="updateMembershipStatus(${r.membership_id}, 'Rejected')">Reject</button>
-                    </div>
-                </div>
-            `).join('');
-        } catch (err) {
-            list.textContent = 'Failed to load requests.';
-            console.error(err);
-        }
-    }
-
-    async function loadActiveMembers() {
-        const clubId = document.getElementById('clubSelector').value;
-        const list = document.getElementById('activeMembersList');
-
-        if (!clubId) {
-            list.textContent = 'Select club...';
-            return;
         }
 
-        try {
-            const res = await fetch(`${API_BASE}/api/memberships/active/${clubId}`);
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Failed to fetch members.");
+        async function deleteEvent(eventId) {
+            if (!confirm("Are you sure you want to cancel this event?")) return;
+            try {
+                const res = await fetch(`/api/clubs/events/${eventId}`, { method: "DELETE" });
+                if (res.ok) {
+                    showToast("Event cancelled and removed.", "info");
+                    loadEvents();
+                }
+            } catch (err) {}
+        }
 
-            if (!Array.isArray(data) || data.length === 0) {
-                list.textContent = 'No active members yet.';
-                return;
+        async function loadAchievements() {
+            if (!currentClubId) return;
+            try {
+                const res = await fetch(`/api/clubs/achievements/${currentClubId}`);
+                const data = await res.json();
+                document.getElementById("achievementsText").value = data.achievement_text || "";
+            } catch (err) {}
+        }
+
+        async function saveAchievements() {
+            if (!currentClubId) return showToast("Select a club first", "warning");
+            const text = document.getElementById("achievementsText").value.trim();
+
+            try {
+                const res = await fetch("/api/clubs/achievements", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ club_id: currentClubId, achievement_text: text })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast("Achievements saved to database!", "success");
+                } else {
+                    showToast(data.error || "Failed to save achievements", "error");
+                }
+            } catch (err) {
+                showToast("Server error", "error");
             }
-
-            list.innerHTML = data.map(m => `
-                <div class="list-item">
-                    <div>
-                        <strong>${m.username}</strong><br>
-                        <small>Email: ${m.email || 'N/A'} | Phone: ${m.phone || 'N/A'}</small><br>
-                        <small>Joined: ${m.joined_date ? new Date(m.joined_date).toLocaleDateString() : 'N/A'}</small>
-                    </div>
-                    <div>
-                        <button class="save-btn" style="margin:0; padding:8px 12px; background:#ef4444;" onclick="removeMember(${m.membership_id})">Remove</button>
-                    </div>
-                </div>
-            `).join('');
-        } catch (err) {
-            list.textContent = 'Failed to load members.';
-            console.error(err);
         }
-    }
-
-    async function removeMember(membershipId) {
-        if (!confirm("Remove this student from the club?")) return;
-        try {
-            const res = await fetch(`${API_BASE}/api/memberships/remove/${membershipId}`, {
-                method: "DELETE"
-            });
-            const result = await res.json();
-            if (!res.ok) throw new Error(result.error || "Remove failed.");
-            alert("✅ " + result.message);
-            loadActiveMembers();
-        } catch (err) {
-            alert("Error: " + err.message);
-        }
-    }
-
-    async function updateMembershipStatus(membershipId, newStatus) {
-        try {
-            const res = await fetch(`${API_BASE}/api/memberships/update-status`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ membership_id: membershipId, new_status: newStatus })
-            });
-
-            const result = await res.json();
-            if (!res.ok) throw new Error(result.error || "Status update failed.");
-            alert("✅ " + result.message);
-            loadRequests();
-            loadActiveMembers();
-        } catch (err) {
-            alert("Error: " + err.message);
-        }
-    }
-
-    // Initialize dropdown on page load
-    window.onload = () => {
-        populateClubs();
-    };
-</script>
+    </script>
 </body>
 </html>

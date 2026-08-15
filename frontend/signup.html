@@ -3,70 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up | RVCE Club Portal</title>
+    <title>Create Account & Select Interests | RVCE Club Portal</title>
     <link rel="stylesheet" href="style.css">
     <style>
         body {
-            height: 100vh;
+            background: radial-gradient(1200px 600px at 50% 0%, rgba(2, 132, 199, 0.15) 0%, transparent 100%),
+                        linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 40px 20px;
         }
-
-        .info-card {
-            width: 520px;
-            background: var(--card);
-            padding: 48px;
-            border-radius: 24px;
-            box-shadow: var(--shadow-2);
-            border: 1px solid rgba(15, 23, 42, 0.08);
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .info-card::before {
-            content: "";
-            position: absolute;
-            inset: -40% -20% auto auto;
-            width: 220px;
-            height: 220px;
-            background: radial-gradient(circle, rgba(34, 197, 94, 0.16), transparent 65%);
-            pointer-events: none;
-        }
-
-        .info-card h1 {
-            color: var(--ink);
-            margin-bottom: 12px;
-        }
-
-        .info-card p {
-            color: #64748b;
-            margin-bottom: 24px;
-        }
-
-        .info-card a {
-            display: inline-block;
-            background: var(--brand);
-            color: white;
-            padding: 12px 22px;
-            border-radius: 10px;
-            text-decoration: none;
-            font-weight: 700;
-            box-shadow: 0 10px 24px rgba(14, 165, 233, 0.35);
+        .signup-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 680px;
+            padding: 40px;
+            box-shadow: var(--shadow-xl);
         }
     </style>
 </head>
 <body>
-    <div class="info-card">
-        <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom: 10px;">
-            <img src="images/images.png" alt="RVCE Logo" style="height:36px; width:auto; object-fit:contain;">
-            <span style="font-family: var(--font-heading); font-weight:700; color: var(--ink); font-size:20px;">RVCE Clubs</span>
+    <div class="signup-card">
+        <div style="text-align: center; margin-bottom: 24px;">
+            <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:8px;">
+                <img src="images/images.png" alt="RVCE Logo" style="height:40px; width:auto;" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/3/30/RVCE_New_Logo.JPG'">
+                <span style="font-family: var(--font-heading); font-size:22px; font-weight:800; color:var(--ink);">RVCE Clubs</span>
+            </div>
+            <h1 style="font-size: 26px; margin-bottom: 6px;">Create Your Student Account</h1>
+            <p style="color: var(--ink-muted); font-size: 14px;">Select your interests to receive automated personalized club recommendations.</p>
         </div>
-        <h1>Create Your Account</h1>
-        <p>Sign-up is handled directly on the login page to keep things simple and secure.</p>
-        <a href="login.html">Go to Login</a>
+
+        <form id="signupForm" onsubmit="handleSignup(event)">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" id="fullName" class="form-control" placeholder="e.g. Rahul Sharma" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Username *</label>
+                    <input type="text" id="username" class="form-control" placeholder="e.g. rahul_rvce" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">College Email *</label>
+                    <input type="email" id="email" class="form-control" placeholder="rahul@rvce.edu.in" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password *</label>
+                    <input type="password" id="password" class="form-control" placeholder="Create a secure password" required>
+                </div>
+            </div>
+
+            <!-- INTEREST SELECTION SECTION -->
+            <div style="margin-top: 10px; margin-bottom: 20px;">
+                <label class="form-label" style="font-size: 14px;">Select Your Passions & Interests (Click to toggle):</label>
+                <div class="interest-cluster" id="signupInterests">
+                    <div class="interest-pill" data-interest="Coding">💻 Coding</div>
+                    <div class="interest-pill" data-interest="Web Development">🌐 Web Dev</div>
+                    <div class="interest-pill" data-interest="Robotics">🤖 Robotics</div>
+                    <div class="interest-pill" data-interest="AI">🧠 AI</div>
+                    <div class="interest-pill" data-interest="Machine Learning">📊 Machine Learning</div>
+                    <div class="interest-pill" data-interest="Cloud Computing">☁️ Cloud</div>
+                    <div class="interest-pill" data-interest="Aerospace">✈️ Aerospace</div>
+                    <div class="interest-pill" data-interest="Rocketry">🚀 Rocketry</div>
+                    <div class="interest-pill" data-interest="Astronomy">🔭 Astronomy</div>
+                    <div class="interest-pill" data-interest="Music">🎵 Music</div>
+                    <div class="interest-pill" data-interest="Dance">💃 Dance</div>
+                    <div class="interest-pill" data-interest="Acting">🎭 Theatre</div>
+                    <div class="interest-pill" data-interest="Photography">📷 Photography</div>
+                    <div class="interest-pill" data-interest="Debate">🎤 Debating</div>
+                    <div class="interest-pill" data-interest="Entrepreneurship">💼 E-Cell</div>
+                    <div class="interest-pill" data-interest="Community Service">🤝 Social Impact</div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 15px;">
+                Create Account & Join RVCE Clubs 🚀
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px; font-size: 14px;">
+            <span style="color: var(--ink-muted);">Already registered?</span>
+            <a href="login.html" style="color: var(--brand); font-weight: 700; text-decoration: none;">Sign in here</a>
+        </div>
     </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.querySelectorAll(".interest-pill").forEach(pill => {
+            pill.addEventListener("click", () => pill.classList.toggle("selected"));
+        });
+
+        async function handleSignup(event) {
+            event.preventDefault();
+            const full_name = document.getElementById("fullName").value.trim();
+            const username = document.getElementById("username").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value.trim();
+
+            const selectedInterests = Array.from(document.querySelectorAll(".interest-pill.selected"))
+                .map(p => p.dataset.interest);
+
+            try {
+                const res = await fetch("/api/auth/signup", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        full_name,
+                        username,
+                        email,
+                        password,
+                        role: "student",
+                        interests: selectedInterests
+                    })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    showToast("Account created successfully!", "success");
+                    localStorage.setItem("username", username);
+                    localStorage.setItem("role", "student");
+                    localStorage.setItem("email", email);
+                    localStorage.setItem("fullName", full_name);
+
+                    setTimeout(() => {
+                        window.location.href = "index.html";
+                    }, 800);
+                } else {
+                    showToast(data.error || "Failed to create account.", "error");
+                }
+            } catch (err) {
+                showToast("Server connection error.", "error");
+            }
+        }
+    </script>
 </body>
 </html>
-

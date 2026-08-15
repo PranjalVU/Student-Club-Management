@@ -2,113 +2,243 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>System Admin | RVCE Club Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Administration | RVCE Club Portal</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
-        body { background-color: var(--bg); font-family: 'Inter', sans-serif; }
-        .admin-box { max-width: 700px; margin: 50px auto; padding: 40px; background: white; border-radius: 24px; box-shadow: var(--shadow-2); border: 1px solid rgba(15, 23, 42, 0.08); }
-        h2 { color: var(--ink); border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 25px; }
-        
-        .form-group { margin-bottom: 20px; }
-        label { display: block; font-weight: 600; margin-bottom: 8px; color: #64748b; }
-        input, textarea, select { width: 100%; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; box-sizing: border-box; }
-        
-        .save-btn { width: 100%; background: var(--brand); color: white; border: none; padding: 15px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s; }
-        .save-btn:hover { background: #0284c7; transform: translateY(-2px); }
-        
-        .danger-zone { margin-top: 50px; padding: 30px; background: #fff1f2; border: 2px dashed #fecaca; border-radius: 16px; }
-        .delete-btn { width: 100%; background: #ef4444; color: white; border: none; padding: 15px; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 15px; }
-        .delete-btn:hover { background: #dc2626; }
+        .admin-container {
+            max-width: 1000px;
+            margin: 40px auto 80px;
+            padding: 0 24px;
+        }
+        .admin-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+        }
+        .admin-table th {
+            text-align: left;
+            padding: 12px 14px;
+            background: var(--bg-subtle);
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--ink-muted);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+        .admin-table td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
-    <div class="admin-box">
+    <div id="mainNavbar"></div>
+
+    <div class="admin-container">
         <div style="text-align: center; margin-bottom: 30px;">
-            <img src="images/images.png" alt="Logo" style="height: 50px;">
-            <h1>🛠️ System Administration</h1>
+            <span class="club-badge" style="background:#fee2e2; color:#991b1b; font-size: 12px; padding: 6px 14px;">⚙️ Root Level System Administration</span>
+            <h1 style="font-size: 34px; margin: 10px 0 6px;">Club Registry & Database Console</h1>
+            <p style="color: var(--ink-muted); max-width: 550px; margin: 0 auto;">Register new student organizations, manage domain taxonomies, and monitor relational constraints.</p>
         </div>
 
-        <h2>➕ Register New Club</h2>
-        <div class="form-group">
-            <label>Club Name</label>
-            <input type="text" id="newClubName" placeholder="e.g., Robotics Club">
-        </div>
-        <div class="form-group">
-            <label>Category</label>
-            <select id="newClubCat">
-                <option value="Technical">Technical</option>
-                <option value="Cultural">Cultural</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label>Short Description</label>
-            <textarea id="newClubDesc" rows="3" placeholder="What does this club do?"></textarea>
-        </div>
-        <button class="save-btn" onclick="addClub()">Initialize Club Schema</button>
+        <!-- 1. REGISTER NEW CLUB FORM -->
+        <div class="admin-card">
+            <h2 style="font-size: 20px; margin-bottom: 18px; color: var(--ink);">➕ Register New Student Club</h2>
+            <form onsubmit="handleRegisterClub(event)">
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label">Official Club Name *</label>
+                        <input type="text" id="newClubName" class="form-control" placeholder="e.g. Quantum Computing Society" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category *</label>
+                        <select id="newClubCategory" class="form-control" required>
+                            <option value="Technical">💻 Technical</option>
+                            <option value="Cultural">🎭 Cultural</option>
+                        </select>
+                    </div>
+                </div>
 
-        <div class="danger-zone">
-            <h2 style="color: #991b1b; border-color: #fecaca;">🗑️ Permanent Deletion</h2>
-            <p style="font-size: 13px; color: #b91c1c;">Warning: This action will trigger a cascade delete in the database. All events, achievements, and student memberships for this club will be lost forever.</p>
-            <input type="text" id="deleteClubName" placeholder="Type Club Name exactly to confirm">
-            <button class="delete-btn" onclick="deleteClub()">Remove from System</button>
+                <div class="form-group">
+                    <label class="form-label">Mission & Description *</label>
+                    <textarea id="newClubDesc" class="form-control" rows="3" placeholder="Explain the club's primary domain and student activities..." required></textarea>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;">
+                    <div class="form-group">
+                        <label class="form-label">Coordinator Name</label>
+                        <input type="text" id="newClubHead" class="form-control" placeholder="Lead Name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Official Contact Email</label>
+                        <input type="email" id="newClubEmail" class="form-control" placeholder="club@rvce.edu.in">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" id="newClubPhone" class="form-control" placeholder="+91 9876543210">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Interest Tags (comma-separated)</label>
+                    <input type="text" id="newClubTags" class="form-control" placeholder="e.g. AI, Coding, Quantum Computing, Cloud">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Initial Achievements (optional)</label>
+                    <textarea id="newClubAch" class="form-control" rows="2" placeholder="• Won 1st place in National Hackathon"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-sm" style="padding: 12px 28px;">Initialize & Commit to Database 🚀</button>
+            </form>
         </div>
-        
-        <div style="text-align: center; margin-top: 30px;">
-            <a href="login.html" style="color: #64748b; text-decoration: none; font-size: 14px;">← Back to Login</a>
+
+        <!-- 2. CLUB DIRECTORY & MANAGEMENT -->
+        <div class="admin-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h2 style="font-size: 20px; color: var(--ink);">🏛️ Active Club Registry</h2>
+                <input type="text" id="adminFilter" class="form-control" style="width: 240px; padding: 6px 12px;" placeholder="Filter clubs..." oninput="filterAdminTable(this.value)">
+            </div>
+            
+            <div style="overflow-x: auto;">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Club Name</th>
+                            <th>Category</th>
+                            <th>Active Members</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminClubsTbody">
+                        <tr><td colspan="5" style="text-align: center; color: var(--ink-muted);">Loading registry...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
+    <!-- FLOATING CHATBOT BUTTON -->
+    <a href="chatbot.html" class="chatbot-fab" aria-label="Open AI Assistant" title="RVCE Club AI Assistant">🤖</a>
+
+    <footer>
+        <p>© 2026 RV College of Engineering | System Administration</p>
+    </footer>
+
+    <script src="app.js"></script>
     <script>
-        // Implements Atomic Update across 3 tables
-        async function addClub() {
-            const club_name = document.getElementById('newClubName').value.trim();
-            const category = document.getElementById('newClubCat').value;
-            const description = document.getElementById('newClubDesc').value.trim();
+        let adminClubs = [];
 
-            if (!club_name || !description) return alert("Please fill all fields.");
+        document.addEventListener("DOMContentLoaded", () => {
+            renderNavbar('admin');
+            requireAuth();
+            loadAdminClubs();
+        });
 
-            // Constructing full body to satisfy backend '/manage' route
-            const data = {
-                club_name,
-                category,
-                description,
-                achievement_text: "Milestones coming soon!", // Initial placeholder
-                head_name: "TBD",
-                email: "TBD",
-                phone: "TBD"
-            };
-
+        async function loadAdminClubs() {
             try {
-                const res = await fetch('/api/clubs/manage', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(data)
-                });
-                const result = await res.json();
-                alert(result.message || result.error);
-                if (!result.error) location.reload();
+                const res = await fetch("/api/clubs");
+                adminClubs = await res.json();
+                renderAdminTable(adminClubs);
             } catch (err) {
-                alert("Failed to connect to backend server.");
+                showToast("Failed to load clubs", "error");
             }
         }
 
-        // Implements Club Deletion
-        async function deleteClub() {
-            const name = document.getElementById('deleteClubName').value.trim();
-            if (!name) return alert("Please enter a club name.");
+        function filterAdminTable(query) {
+            const q = query.toLowerCase().trim();
+            const filtered = adminClubs.filter(c => 
+                c.club_name.toLowerCase().includes(q) ||
+                c.category.toLowerCase().includes(q)
+            );
+            renderAdminTable(filtered);
+        }
 
-            if (!confirm(`Are you absolutely sure you want to delete ${name}? This cannot be undone.`)) return;
+        function renderAdminTable(data) {
+            const tbody = document.getElementById("adminClubsTbody");
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--ink-muted); padding: 24px;">No clubs found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(c => `
+                <tr>
+                    <td><strong>#${c.id}</strong></td>
+                    <td><strong style="color: var(--ink);">${c.club_name}</strong></td>
+                    <td><span class="club-badge ${c.category === 'Technical' ? 'badge-tech' : 'badge-cultural'}">${c.category}</span></td>
+                    <td>👥 ${c.active_members || 0}</td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm" style="color:var(--danger); border-color:#fca5a5; padding:4px 10px; font-size:12px;" onclick="deleteClubById(${c.id}, '${c.club_name.replace(/'/g, "\\'")}')">
+                            Delete Club 🗑️
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function handleRegisterClub(event) {
+            event.preventDefault();
+            const club_name = document.getElementById("newClubName").value.trim();
+            const category = document.getElementById("newClubCategory").value;
+            const description = document.getElementById("newClubDesc").value.trim();
+            const head_name = document.getElementById("newClubHead").value.trim();
+            const email = document.getElementById("newClubEmail").value.trim();
+            const phone = document.getElementById("newClubPhone").value.trim();
+            const rawTags = document.getElementById("newClubTags").value.trim();
+            const achievement_text = document.getElementById("newClubAch").value.trim();
+
+            const interests = rawTags ? rawTags.split(',').map(t => t.trim()).filter(Boolean) : [];
 
             try {
-                const res = await fetch(`/api/clubs/${name}`, { 
-                    method: 'DELETE' 
+                const res = await fetch("/api/clubs/manage", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        club_name, category, description,
+                        head_name, email, phone,
+                        interests, achievement_text
+                    })
                 });
-                const result = await res.json();
-                alert(result.message || result.error);
-                if (!result.error) location.reload();
+
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message || "Club registered successfully!", "success");
+                    location.reload();
+                } else {
+                    showToast(data.error || "Failed to register club.", "error");
+                }
             } catch (err) {
-                alert("Error during deletion process.");
+                showToast("Server error.", "error");
+            }
+        }
+
+        async function deleteClubById(id, name) {
+            if (!confirm(`Are you sure you want to permanently delete '${name}' and all associated events, achievements, and memberships?`)) {
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/clubs/${id}`, { method: "DELETE" });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message || "Club deleted.", "info");
+                    loadAdminClubs();
+                } else {
+                    showToast(data.error || "Failed to delete club.", "error");
+                }
+            } catch (err) {
+                showToast("Server connection error.", "error");
             }
         }
     </script>
